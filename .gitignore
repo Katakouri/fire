@@ -1,0 +1,5 @@
+node_modules/
+sync-store.json
+*.log
+.DS_Store
+Thumbs.db

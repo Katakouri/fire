@@ -1,0 +1,19 @@
+{
+  "name": "fire-rescue-mobile-command-center-v5",
+  "version": "5.0.0",
+  "description": "Professional Bilingual (Arabic RTL & English LTR) Offline-First Emergency Management, Industrial Fire Safety & LNG Incident Command Platform",
+  "main": "app/js/app.js",
+  "scripts": {
+    "build:bundle": "node scripts/build-bundle.cjs",
+    "build": "npm run build:bundle",
+    "test": "node scripts/test.cjs",
+    "serve": "npx serve app -l 8080",
+    "sync-server": "node scripts/sync-server.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0",
+    "serve": "^14.2.0"
+  },
+  "author": "Google DeepMind / Advanced Agentic Coding / Fire Rescue Command V5",
+  "license": "MIT"
+}

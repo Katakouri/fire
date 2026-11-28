@@ -27,6 +27,8 @@ copyDir(SRC, DST);
 const idxPath = path.join(DST, 'index.html');
 let html = fs.readFileSync(idxPath, 'utf8');
 const inlineRe = /<script>\/\* apply saved theme\/lang[\s\S]*?<\/script>/i;
+/* Remove page-level CSP meta (Chrome MV3 enforces strict manifest CSP without unsafe-inline) */
+html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\r?\n?/i, '');
 if (inlineRe.test(html)) {
   fs.writeFileSync(
     path.join(DST, 'js', 'init-theme.js'),

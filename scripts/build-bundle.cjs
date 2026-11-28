@@ -10,7 +10,8 @@ const OUT = path.join(DIST, 'Fire_Rescue_Mobile_Command_Center_v5.html');
 
 if (!fs.existsSync(DIST)) fs.mkdirSync(DIST, { recursive: true });
 
-const css = fs.readFileSync(path.join(APP, 'css', 'styles.css'), 'utf8');
+const css = fs.readFileSync(path.join(APP, 'css', 'styles.css'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(APP, 'css', 'pro-ux.css'), 'utf8');
 const scripts = [
   'js/map-core.js',
   'js/database.js',
@@ -21,7 +22,8 @@ const scripts = [
   'js/map-builder.js',
   'js/tools.js',
   'js/reports.js',
-  'js/shifts.js'
+  'js/shifts.js',
+  'js/pro-ux.js'
 ];
 
 const inlineScripts = scripts.map((rel) => {

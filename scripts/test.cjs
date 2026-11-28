@@ -258,7 +258,7 @@ async function run() {
       srvSrc.includes('function broadcastUpdate(') &&
       appSrc.includes('function connectLiveSync(') &&
       appSrc.includes('new EventSource(') &&
-      swSrc.includes("const VERSION = 'frmcc-v5.6.0'") &&
+      swSrc.includes("const VERSION = 'frmcc-v5.7.0'") &&
       !fs.existsSync(path.join(APP, 'legacy'));
   });
 

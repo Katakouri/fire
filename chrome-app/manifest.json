@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Fire Rescue Mobile Command Center V5.6",
+  "short_name": "Fire Rescue V5",
+  "version": "5.6.0",
+  "description": "100% Offline-First Bilingual (AR/EN) Fire Rescue Command Center, 4-Shift Continental Rotation, 12-Layer CAD Map & ISO Code-128B SCBA Barcode App.",
+  "icons": {
+    "192": "app/assets/icon-192.png",
+    "512": "app/assets/icon-512.png"
+  },
+  "action": {
+    "default_title": "Launch Fire Rescue Command Center V5.6",
+    "default_icon": {
+      "192": "app/assets/icon-192.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

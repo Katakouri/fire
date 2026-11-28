@@ -852,6 +852,101 @@ input, textarea, select, code, pre, .repbox {
   }
 }
 
+/* ==========================================================================
+   Zero-Overflow Mobile Viewport Hardening (Shifts, Scorecard, Signature & Tables)
+   ========================================================================== */
+.sh-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.sh-sig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.sh-grid-2 > *,
+.sh-sig-grid > * {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  html, body, #app, #col, #main, #viewPane {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .card, .hero, .tw, .sh-grid-2, .sh-sig-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .sh-grid-2, .sh-sig-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .card h2, .card h3, .card p, .card small {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .tbl, .tbl tbody, .tbl tr, .tbl td {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .tbl td {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 6px 10px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    text-align: end !important;
+  }
+  .tbl td::before {
+    flex: 0 1 auto !important;
+    max-width: 48% !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .tbl td > b,
+  .tbl td > span,
+  .tbl td > small,
+  .tbl td > code,
+  .tbl td > div {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+  .tbl td.ra {
+    white-space: normal !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .bd {
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3;
+  }
+}
+
 </style>
 <script>/* apply saved theme/lang before first paint to avoid a flash */
 try{var l=localStorage.getItem('frmcc.lang')||'ar',t=localStorage.getItem('frmcc.theme')||'dark',r=document.documentElement;r.lang=l;r.dir=l==='ar'?'rtl':'ltr';r.dataset.theme=t}catch(e){}</script>
@@ -5294,7 +5389,7 @@ window.I18N.en = {
           '<button type="button" class="chip sm" data-quickscan="BA-04 | GRID-I2 | 275BAR | WO. Salem Al-Qahtani">⚡ BA-04 · Slug Catcher (Grid I2 · 275 bar)</button>' +
         '</div>' +
       '</div>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-top:12px;align-items:start">' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px;align-items:start">' +
         '<div>' +
           '<div class="fgrid" style="grid-template-columns:1fr 1fr;gap:8px">' +
             '<div class="fl" style="grid-column:1/-1"><label>' + esc(t('ba_pick_wearer')) + '</label>' +
@@ -11620,7 +11715,7 @@ window.I18N.en = {
           '</div>' +
         '</div>' +
         /* 4-Shift Status Strip Today */
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px">' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:12px">' +
           SHIFTS.map((sh) => {
             const st = info.allStatuses[sh];
             const isAct = sh === info.activeShift;
@@ -11638,7 +11733,7 @@ window.I18N.en = {
       '</section>' +
 
       /* 2. NEW: 4-Shift Readiness & Performance Scorecard + Dual-Commander Digital Signature Pad (2-Column Grid) */
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin-bottom:14px">' +
+      '<div class="sh-grid-2" style="margin-bottom:14px">' +
         /* 2A. 4-Shift Readiness & Performance Scorecard */
         '<section class="card" style="margin:0">' +
           '<div class="row between wrap">' +
@@ -11665,7 +11760,7 @@ window.I18N.en = {
             '<div><h3>' + esc(t('sh_sig_title')) + '</h3><p class="muted sm">' + esc(t('sh_sig_sub')) + '</p></div>' +
             '<span class="bd bd-ok">' + esc(t('sh_sig_verified_badge')) + '</span>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">' +
+          '<div class="sh-sig-grid" style="margin-top:8px">' +
             '<div style="background:var(--navy);padding:8px 10px;border-radius:9px;border:1px solid ' + activeCol + '">' +
               '<div class="row between"><small style="color:' + activeCol + ';font-weight:700">' + esc(t('sh_sig_out_lbl')) + ' (' + info.activeShift + ')</small><button type="button" class="btn sm" data-clearsig="shSigOutCanvas" style="min-height:22px;padding:1px 6px;font-size:10.5px">' + esc(t('sh_sig_clear')) + '</button></div>' +
               '<canvas id="shSigOutCanvas" width="320" height="84" style="width:100%;height:74px;background:#07111f;border-radius:6px;margin-top:4px;cursor:crosshair;touch-action:none"></canvas>' +
@@ -11713,7 +11808,7 @@ window.I18N.en = {
       '</section>' +
 
       /* 4. NEW: Muster Point Evacuation Headcount Tracker + NFPA 25 Firewater Impairment Register (2-Column Grid) */
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin-top:14px">' +
+      '<div class="sh-grid-2" style="margin-top:14px">' +
         /* 4A. Muster Point Evacuation & Personnel Headcount Tracker */
         '<section class="card" style="margin:0">' +
           '<div class="row between wrap">' +
@@ -11800,7 +11895,7 @@ window.I18N.en = {
       /* 7. 4-Shift Commander & Crew Roster Configuration */
       '<section class="card">' +
         '<h3>' + esc(t('sh_crew_title')) + '</h3>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px">' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px">' +
           SHIFTS.map((sh) => {
             const r = rosters[sh] || DEFAULT_SHIFT_ROSTERS[sh];
             const col = SHIFT_COLORS[sh];

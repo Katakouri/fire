@@ -1,0 +1,14 @@
+{
+  "name": "fire-rescue-command-center-v6",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual offline-first Fire & Rescue Command Center",
+  "scripts": {
+    "serve": "python -m http.server 8080",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

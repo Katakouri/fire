@@ -1,5 +1,6 @@
 import {t,messages} from "./i18n.js";
 import {getAll,put,audit,exportSnapshot} from "./db.js";
+import {renderCrews,renderBA,bindOperations} from "./operations.js";
 let lang = localStorage.getItem("frmcc-v6-lang") || "ar";
 let theme = localStorage.getItem("frmcc-v6-theme") || "dark";
 let currentView = "dashboard";
@@ -48,13 +49,14 @@ async function safetyView(){return heading("workspace","safetyTitle","safetySub"
 async function reportsView(){return heading("workspace","reportsTitle","reportsSub")+ `<section class="page-card"><div class="panel-head"><div><h2>${t("exportData",lang)}</h2><p>${t("reportsSub",lang)}</p></div><span class="metric-icon">⇩</span></div><button class="button primary" id="export-backup">${t("exportData",lang)}</button></section>`;}
 async function render(){
  try{
-  const views={dashboard,incidents:incidentsView,resources:resourcesView,safety:safetyView,reports:reportsView};
+  const views={dashboard,incidents:incidentsView,resources:resourcesView,crews:()=>renderCrews(t,lang),ba:()=>renderBA(t,lang),safety:safetyView,reports:reportsView};
   root.innerHTML=await views[currentView]();
   $("#incident-count").textContent=(await getAll("incidents")).filter(x=>!["closed","resolved"].includes(x.status)).length;
   $("#new-incident")?.addEventListener("click",()=>dialog.showModal());
   $("#quick-incident")?.addEventListener("click",()=>dialog.showModal());
   root.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
   if(currentView==="incidents"){const records=await getAll("incidents");$("#incident-search")?.addEventListener("input",e=>{const q=e.target.value.toLowerCase();const matches=records.filter(x=>[x.title,x.reference,x.location,x.type].join(" ").toLowerCase().includes(q));$("#incident-results").innerHTML=matches.length?matches.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(incidentRow).join(""):empty(t("noRecords",lang),"");});}
+  bindOperations(root,{t,lang,toast,refresh:render});
   $("#export-backup")?.addEventListener("click",exportBackup);
  }catch(error){root.innerHTML=`<section class="panel"><h2>Unable to load this view</h2><p>${esc(error.message)}</p></section>`;console.error(error);}
 }

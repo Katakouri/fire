@@ -11,15 +11,16 @@ cd v6
 python -m http.server 8080
 ```
 
-Open `http://localhost:8080` in a modern browser. The application shell and local modules are cached for offline startup after the first successful load. Incident, firefighter, SCBA, rescue, resource assignment and equipment data use the local IndexedDB database `frmcc-v6`.
+Open `http://localhost:8080` in a modern browser. The application shell and local modules are cached for offline startup after the first successful load. Incident, command, firefighter, SCBA, rescue, resource assignment and equipment data use the local IndexedDB database `frmcc-v6`.
 
 ## Implemented foundation
 
 - New responsive command-centre interface with Arabic RTL and English LTR.
 - Dark and light themes.
-- Dashboard, incident register, firefighter teams, SCBA control, rescue logs, incident resource assignments, resources, facility map, safety and reports views.
+- Dashboard, incident register, incident command workspace, firefighter teams, SCBA control, rescue logs, incident resource assignments, resources, facility map, safety and reports views.
 - Incident creation with priority, incident commander and assigned team fields.
 - Incident lifecycle updates (open, contained, resolved, closed) with timestamped command-log entries and audit events.
+- Incident command workspace for incident-linked objectives, assigned actions, sectors, commander handovers and significant timeline events, with status updates and audit entries.
 - Firefighter roster with team and role records.
 - SCBA wearer entry log with wearer, cylinder identifier, recorded starting pressure, entry time, planned check-in time and explicit exit recording.
 - Rescue activity log linked to local incidents, with team, lead, work area, notes, status and timestamped status history.
@@ -42,7 +43,7 @@ Equipment inspection outcomes are entered by the user and are not independent ce
 
 Incident reports are generated from locally stored records and should be checked for accuracy before official use. PDF output uses the browser print dialog and its Save as PDF option.\n\nRescue records and resource allocations are local documentation only. They do not dispatch or track live resources, verify personnel or equipment availability, or provide rescue tactics. Confirm all real-world assignments through approved command and communication systems.
 
-The incident lifecycle is a local record and does not replace formal incident command, dispatch, communications, accountability, or handover procedures.
+The incident lifecycle and command workspace are local records only. They do not replace formal incident command, dispatch, communications, accountability, approved action plans, or formal handover procedures.
 
 The roster and incident assignments are local records, not live personnel tracking or dispatch integration. No multi-device synchronization, central authentication, production deployment, or Android APK is included in this foundation milestone. Existing V5 data is not modified or migrated automatically.
 

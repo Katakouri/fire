@@ -200,3 +200,14 @@ test("incident command records retain their store key for status updates", async
   assert.match(module, /store:config\.store/);
   assert.match(module, /selected/);
 });
+
+
+test("facility map provides offline pan, zoom, marker placement and layer controls", async () => {
+  const source = await readFile(new URL("../src/facility-map.js", import.meta.url), "utf8");
+  const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  for (const control of ["map-zoom-in","map-zoom-out","map-place-mode","data-map-layer","pointermove","facility.map.feature.moved"]) {
+    assert.ok(source.includes(control), "Missing map capability " + control);
+  }
+  assert.match(sw, /frmcc-v6-shell-10/);
+  assert.ok(sw.includes("./src/facility-map.js"));
+});

@@ -11,7 +11,7 @@ cd v6
 python -m http.server 8080
 ```
 
-Open `http://localhost:8080` in a modern browser. The application shell and local modules are cached for offline startup after the first successful load. Incident, firefighter, SCBA and equipment data use the local IndexedDB database `frmcc-v6`.
+Open `http://localhost:8080` in a modern browser. The application shell and local modules are cached for offline startup after the first successful load. Incident, firefighter, SCBA, rescue, resource assignment and equipment data use the local IndexedDB database `frmcc-v6`.
 
 ## Implemented foundation
 

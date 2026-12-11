@@ -18,7 +18,7 @@ test("both language dictionaries contain core command labels", () => {
 test("offline database uses a versioned V6 namespace and new stores", async () => {
   const source = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
   assert.match(source, /frmcc-v6/);
-  assert.match(source, /DB_VERSION\s*=\s*2/);
+  assert.match(source, /DB_VERSION\s*=\s*3/);
   assert.match(source, /indexedDB\.open/);
   assert.match(source, /"crews"/);
   assert.match(source, /"baEntries"/);
@@ -26,7 +26,7 @@ test("offline database uses a versioned V6 namespace and new stores", async () =
 
 test("PWA shell precaches all local application modules", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  for (const asset of ["./index.html","./styles.css","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js","./src/equipment.js"]) {
+  for (const asset of ["./index.html","./styles.css","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js","./src/equipment.js","./src/facility-map.js"]) {
     assert.ok(sw.includes(asset), "Missing offline asset " + asset);
   }
 });
@@ -76,4 +76,23 @@ test("equipment and incident command labels are translated in both languages", (
     assert.ok(messages.en[key], "English missing " + key);
     assert.ok(messages.ar[key], "Arabic missing " + key);
   }
+});
+
+test("facility map has its own additive local store and offline module", async () => {
+  const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
+  const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  const map = await readFile(new URL("../src/facility-map.js", import.meta.url), "utf8");
+  assert.match(db, /"mapFeatures"/);
+  assert.ok(sw.includes("./src/facility-map.js"));
+  assert.match(map, /renderFacilityMap/);
+  assert.match(map, /bindFacilityMap/);
+  assert.match(map, /facility\.map\.feature\.created/);
+  assert.match(map, /mapDisclaimer/);
+});
+
+test("facility map navigation is wired to the map workspace", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(html, /data-view="map"/);
+  assert.match(main, /map:\(\)=>renderFacilityMap/);
 });

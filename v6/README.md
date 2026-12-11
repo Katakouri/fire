@@ -29,7 +29,8 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 - Equipment register with conservative unverified-by-default status.
 - Inspection records with inspector, inspection type, result, notes and history; a recorded pass marks an item available, while a fail marks it for maintenance.
 - Local IndexedDB persistence and audit events.
-- Printable incident reports for a selected incident, including incident details, command-log history, linked rescue records and resource assignments. Browser print dialog supports printing or saving the report as PDF.\n- Portable JSON backup export.
+- Backup restore validates the V6 backup structure and record identifiers before replacing the device's local stores in a single IndexedDB transaction. Restore is destructive to current local records and requires confirmation.
+- Printable incident reports for a selected incident, including incident details, command-log history, linked rescue records and resource assignments. Browser print dialog supports printing or saving the report as PDF.\n- Portable JSON backup export and validated restore, with an explicit replacement warning.
 - Installable PWA manifest and service-worker application-shell caching.
 - Initial Node.js smoke tests and GitHub Actions workflow.
 

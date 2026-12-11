@@ -54,7 +54,7 @@ async function render(){
   $("#new-incident")?.addEventListener("click",()=>dialog.showModal());
   $("#quick-incident")?.addEventListener("click",()=>dialog.showModal());
   root.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
-  $("#incident-search")?.addEventListener("input",e=>{const q=e.target.value.toLowerCase();$("#incident-results").innerHTML=[...root.querySelectorAll(".incident-row")].filter(x=>x.textContent.toLowerCase().includes(q)).length?Array.from(root.querySelectorAll(".incident-row")).filter(x=>x.textContent.toLowerCase().includes(q)).map(x=>x.outerHTML).join(""):empty(t("noRecords",lang),"");});
+  if(currentView==="incidents"){const records=await getAll("incidents");$("#incident-search")?.addEventListener("input",e=>{const q=e.target.value.toLowerCase();const matches=records.filter(x=>[x.title,x.reference,x.location,x.type].join(" ").toLowerCase().includes(q));$("#incident-results").innerHTML=matches.length?matches.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(incidentRow).join(""):empty(t("noRecords",lang),"");});}
   $("#export-backup")?.addEventListener("click",exportBackup);
  }catch(error){root.innerHTML=`<section class="panel"><h2>Unable to load this view</h2><p>${esc(error.message)}</p></section>`;console.error(error);}
 }

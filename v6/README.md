@@ -11,24 +11,34 @@ cd v6
 python -m http.server 8080
 ```
 
-Open `http://localhost:8080` in a modern browser. The application shell is cached for offline startup after the first successful load. Incident and equipment data are stored locally in IndexedDB (`frmcc-v6`).
+Open `http://localhost:8080` in a modern browser. The application shell and local modules are cached for offline startup after the first successful load. Incident, firefighter, SCBA and equipment data use the local IndexedDB database `frmcc-v6`.
 
-## Current foundation
+## Implemented foundation
 
-- New responsive command-center interface.
-- Arabic RTL / English LTR language switch.
+- New responsive command-centre interface with Arabic RTL and English LTR.
 - Dark and light themes.
-- Dashboard, incident register, resource view, safety/readiness view, and reports area.
-- Local incident creation and IndexedDB persistence.
-- Local JSON backup export.
-- Service-worker application-shell caching.
+- Dashboard, incident register, firefighter teams, SCBA control, resources, safety and reports views.
+- Incident creation with priority, incident commander and assigned team fields.
+- Firefighter roster with team and role records.
+- SCBA wearer entry log with wearer, cylinder identifier, recorded starting pressure, entry time, planned check-in time and explicit exit recording.
+- Local IndexedDB persistence and audit events.
+- Portable JSON backup export.
+- Installable PWA manifest and service-worker application-shell caching.
+- Initial Node.js smoke tests and GitHub Actions workflow.
 
-## Important current limitations
+## Safety and data limitations
 
-This is the first V6 foundation milestone, not a complete operational release. The equipment register currently displays records but does not yet include full create/edit/inspection workflows. There is no multi-device synchronization, user authentication, Android APK, or production deployment pipeline yet. Existing V5 data is not modified or migrated automatically.
+The SCBA board is a record-keeping and accountability aid only. It does not calculate safe working duration, remaining air, or evacuation time; it does not replace the designated BA Entry Control Officer, BA control board, radio communications, PAR/MAYDAY procedures, emergency plans, manufacturer instructions, or organizational rules. Pressure values are recorded as entered and are not interpreted as safe/unsafe.
 
-All simulations, reference data, and future calculation tools must be validated for their intended use. This application does not replace approved emergency response procedures, site emergency plans, command authority, or manufacturer instructions. Local browser role controls, if later added, must not be described as server-grade security.
+The roster and incident assignments are local records, not live personnel tracking or dispatch integration. No multi-device synchronization, central authentication, production deployment, or Android APK is included in this foundation milestone. Existing V5 data is not modified or migrated automatically.
 
-## Development sequence
+Never treat missing, stale or unverified data as confirmed. This application does not replace approved emergency response procedures, site emergency plans, command authority, formal inspections, or manufacturer instructions.
 
-See [V6 rebuild plan](../docs/V6_REBUILD_PLAN.md).
+## Development
+
+```bash
+npm test
+npm run serve
+```
+
+See the [V6 rebuild plan](../docs/V6_REBUILD_PLAN.md) for the full roadmap.

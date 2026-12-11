@@ -26,7 +26,7 @@ test("offline database uses a versioned V6 namespace and new stores", async () =
 
 test("PWA shell precaches all local application modules", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  for (const asset of ["./index.html","./styles.css","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js","./src/equipment.js","./src/facility-map.js"]) {
+  for (const asset of ["./index.html","./styles.css","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js","./src/equipment.js","./src/facility-map.js","./src/rescue-command.js"]) {
     assert.ok(sw.includes(asset), "Missing offline asset " + asset);
   }
 });
@@ -95,4 +95,31 @@ test("facility map navigation is wired to the map workspace", async () => {
   const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   assert.match(html, /data-view="map"/);
   assert.match(main, /map:\(\)=>renderFacilityMap/);
+});
+
+test("rescue and resource allocation stores are versioned and precached", async () => {
+  const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
+  const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  assert.match(db, /DB_VERSION\\s*=\\s*4/);
+  assert.match(db, /"rescueRecords"/);
+  assert.match(db, /"incidentResources"/);
+  assert.ok(sw.includes("./src/rescue-command.js"));
+});
+
+test("rescue and incident resource workflows persist records and audit events", async () => {
+  const module = await readFile(new URL("../src/rescue-command.js", import.meta.url), "utf8");
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(module, /renderRescue/);
+  assert.match(module, /renderAssignments/);
+  assert.match(module, /rescue\\.record\\.created/);
+  assert.match(module, /incident\\.resource\\.assigned/);
+  assert.match(main, /rescue:\\(\\)=>renderRescue/);
+  assert.match(main, /assignments:\\(\\)=>renderAssignments/);
+});
+
+test("rescue and resource allocation labels exist in Arabic and English", () => {
+  for (const key of ["rescueOps","rescueLead","rescueStatus","rescueSafetyNote","resourceAssignments","resourceName","assignmentStatus","assignmentSafetyNote","deployed","released","confinedSpace","ropeRescue"]) {
+    assert.ok(messages.en[key], "English missing " + key);
+    assert.ok(messages.ar[key], "Arabic missing " + key);
+  }
 });

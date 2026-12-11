@@ -129,3 +129,27 @@ test("rescue and resource workspaces are reachable from the application navigati
   assert.match(html, /data-view="rescue"/);
   assert.match(html, /data-view="assignments"/);
 });
+
+test("incident reporting renders linked rescue and resource records and supports printing", async () => {
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(main, /async function renderIncidentReport/);
+  assert.match(main, /rescueRecords/);
+  assert.match(main, /incidentResources/);
+  assert.match(main, /window\.print\(\)/);
+  assert.match(main, /id="report-incident"/);
+  assert.match(css, /@media print/);
+  assert.match(css, /@page\{size:A4/);
+});
+
+test("incident report labels are translated in Arabic and English", () => {
+  for (const key of ["incidentReport","reportDescription","selectIncident","incidentDetails","printReport","reportDisclaimer","generatedAt"]) {
+    assert.ok(messages.en[key], "English missing " + key);
+    assert.ok(messages.ar[key], "Arabic missing " + key);
+  }
+});
+
+test("database schema test matches current additive version", async () => {
+  const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
+  assert.ok(db.includes("const DB_VERSION = 4;"));
+});

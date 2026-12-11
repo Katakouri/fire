@@ -2,6 +2,7 @@ import {getAll,put,audit} from "./db.js";
 
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const states=["open","inProgress","completed","cancelled"];
+let selectedIncidentId="";
 const priorities=["high","medium","low"];
 const stamp=(value,lang)=>value?new Intl.DateTimeFormat(lang==="ar"?"ar-QA":"en-GB",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"—";
 async function incidentOptions(t){
@@ -22,7 +23,8 @@ export async function renderIncidentCommand(t,lang){
  const handoverForm='<form class="ops-form" data-command-form="handover">'+incidentField+'<div class="form-grid"><label>'+t("outgoingCommander",lang)+'<input name="outgoing" maxlength="90" required></label><label>'+t("incomingCommander",lang)+'<input name="incoming" maxlength="90" required></label></div><label>'+t("situationSummary",lang)+'<textarea name="summary" rows="3" maxlength="1500" required></textarea></label><label>'+t("outstandingRisks",lang)+'<textarea name="risks" rows="2" maxlength="1000"></textarea></label><label>'+t("outstandingActions",lang)+'<textarea name="actions" rows="2" maxlength="1000"></textarea></label><button class="button primary">'+t("recordHandover",lang)+'</button></form>';
  const timelineForm='<form class="ops-form" data-command-form="timeline">'+incidentField+'<label>'+t("eventTitle",lang)+'<input name="title" maxlength="140" required></label><label>'+t("eventDetails",lang)+'<textarea name="notes" rows="2" maxlength="1000"></textarea></label><button class="button primary">'+t("addTimelineEvent",lang)+'</button></form>';
  const forIncident=(items,id)=>items.filter(x=>x.incidentId===id).sort((a,b)=>(b.createdAt||b.at).localeCompare(a.createdAt||a.at));
- const activeId=active[0]?.id;
+ const activeId=active.some(x=>x.id===selectedIncidentId)?selectedIncidentId:(active[0]?.id||"");
+ selectedIncidentId=activeId;
  const objectiveRecords=forIncident(objectives,activeId),actionRecords=forIncident(actions,activeId),sectorRecords=forIncident(sectors,activeId),handoverRecords=forIncident(handovers,activeId),timelineRecords=forIncident(timeline,activeId);
  const card=(label,value)=>'<div class="metric-card"><div class="metric-top"><span>'+label+'</span></div><div class="metric-value">'+value+'</div></div>';
  const timelineHtml=timelineRecords.length?'<ol class="report-timeline">'+timelineRecords.map(x=>'<li><strong>'+esc(x.title)+'</strong><span>'+stamp(x.at,lang)+'</span></li>').join("")+'</ol>':'<div class="empty-state">'+t("noTimeline",lang)+'</div>';
@@ -65,5 +67,6 @@ export function bindIncidentCommand(root,{t,lang,toast,refresh}){
   toast(t("statusUpdated",lang));await refresh();
  }));
  const filter=root.querySelector("#command-incident-filter");
- filter?.addEventListener("change",()=>{root.querySelectorAll("[data-command-form] [name=incidentId]").forEach(input=>{input.value=filter.value;});});
+ filter?.addEventListener("change",()=>{selectedIncidentId=filter.value;refresh();});
+ root.querySelectorAll("[data-command-form] [name=incidentId]").forEach(input=>{input.value=selectedIncidentId;});
 }

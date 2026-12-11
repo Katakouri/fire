@@ -10,3 +10,5 @@
 
 .incident-status-select{max-width:125px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 8px;font-size:9px;font-weight:700}.incident-status-select:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 @media(max-width:560px){.incident-status-select{grid-column:2;max-width:100%;justify-self:start}.incident-row{grid-template-columns:4px minmax(0,1fr)}}
+
+.command-log{margin-top:7px;color:var(--muted);font-size:9px}.command-log summary{cursor:pointer;color:var(--accent);font-weight:700}.command-log p{margin:5px 0 0;padding-inline-start:9px;border-inline-start:2px solid var(--line)}

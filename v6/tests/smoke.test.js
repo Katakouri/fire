@@ -123,3 +123,9 @@ test("rescue and resource allocation labels exist in Arabic and English", () => 
     assert.ok(messages.ar[key], "Arabic missing " + key);
   }
 });
+
+test("rescue and resource workspaces are reachable from the application navigation", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /data-view="rescue"/);
+  assert.match(html, /data-view="assignments"/);
+});

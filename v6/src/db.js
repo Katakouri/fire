@@ -1,6 +1,6 @@
 const DB_NAME = "frmcc-v6";
-const DB_VERSION = 4;
-const STORES = ["incidents","equipment","inspections","audit","crews","baEntries","mapFeatures","rescueRecords","incidentResources"];
+const DB_VERSION = 5;
+const STORES = ["incidents","equipment","inspections","audit","crews","baEntries","mapFeatures","rescueRecords","incidentResources","commandObjectives","commandActions","incidentSectors","handoverRecords","commandTimeline"];
 let databasePromise;
 function openDatabase() {
   if (databasePromise) return databasePromise;

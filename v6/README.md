@@ -17,12 +17,12 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 
 - New responsive command-centre interface with Arabic RTL and English LTR.
 - Dark and light themes.
-- Dashboard, incident register, firefighter teams, SCBA control, resources, facility map, safety and reports views.
+- Dashboard, incident register, firefighter teams, SCBA control, rescue logs, incident resource assignments, resources, facility map, safety and reports views.
 - Incident creation with priority, incident commander and assigned team fields.
 - Incident lifecycle updates (open, contained, resolved, closed) with timestamped command-log entries and audit events.
 - Firefighter roster with team and role records.
 - SCBA wearer entry log with wearer, cylinder identifier, recorded starting pressure, entry time, planned check-in time and explicit exit recording.
-- Offline facility schematic workspace where authorized users can add labeled buildings, tanks, hydrants, ESDs, muster points, gates and roads on a coordinate grid. The map starts empty and is explicitly user-defined.\n- Equipment register with conservative unverified-by-default status.
+- Rescue activity log linked to local incidents, with team, lead, work area, notes, status and timestamped status history.\n- Incident resource assignment register for personnel, vehicles, equipment and support, with quantity, assigned-to field and status history.\n- Offline facility schematic workspace where authorized users can add labeled buildings, tanks, hydrants, ESDs, muster points, gates and roads on a coordinate grid. The map starts empty and is explicitly user-defined.\n- Equipment register with conservative unverified-by-default status.
 - Inspection records with inspector, inspection type, result, notes and history; a recorded pass marks an item available, while a fail marks it for maintenance.
 - Local IndexedDB persistence and audit events.
 - Portable JSON backup export.
@@ -35,7 +35,7 @@ The SCBA board is a record-keeping and accountability aid only. It does not calc
 
 The facility map is an empty user-authored schematic, not a survey, geospatial navigation aid, or approved site emergency plan. Populate and verify it against current approved drawings before any operational use.\n\nEquipment inspection outcomes are entered by the user and are not independent certification. The application does not enforce an organization's inspection checklist, frequencies or competency requirements.
 
-The incident lifecycle is a local record and does not replace formal incident command, dispatch, communications, accountability, or handover procedures.
+Rescue records and resource allocations are local documentation only. They do not dispatch or track live resources, verify personnel or equipment availability, or provide rescue tactics. Confirm all real-world assignments through approved command and communication systems.\n\nThe incident lifecycle is a local record and does not replace formal incident command, dispatch, communications, accountability, or handover procedures.
 
 The roster and incident assignments are local records, not live personnel tracking or dispatch integration. No multi-device synchronization, central authentication, production deployment, or Android APK is included in this foundation milestone. Existing V5 data is not modified or migrated automatically.
 

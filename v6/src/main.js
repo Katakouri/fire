@@ -46,7 +46,41 @@ async function incidentsView(){
  `<section class="panel"><div class="panel-head"><div><h2>${t("records",lang)} · ${all.length}</h2></div><input id="incident-search" aria-label="${t("search",lang)}" placeholder="${t("search",lang)}" style="max-width:220px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px;font-size:10px"></div><div class="incident-list" id="incident-results">${all.length?all.map(incidentRow).join(""):empty(t("noIncidents",lang),t("noIncidentsSub",lang))}</div></section>`;
 }
 async function safetyView(){return heading("workspace","safetyTitle","safetySub")+ `<div class="safety-note">${t("safetyWarning",lang)}</div><section class="panel"><h2 style="font-size:13px">${t("safety",lang)}</h2><p style="font-size:11px;color:var(--muted);line-height:1.8">${t("disclaimer",lang)}</p></section>`;}
-async function reportsView(){return heading("workspace","reportsTitle","reportsSub")+ `<section class="page-card"><div class="panel-head"><div><h2>${t("exportData",lang)}</h2><p>${t("reportsSub",lang)}</p></div><span class="metric-icon">⇩</span></div><button class="button primary" id="export-backup">${t("exportData",lang)}</button></section>`;}
+async function reportsView(){
+ const incidents=(await getAll("incidents")).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+ return heading("workspace","reportsTitle","reportsSub")+
+ `<section class="panel"><div class="panel-head"><div><h2>${t("incidentReport",lang)}</h2><p>${t("reportDescription",lang)}</p></div><span class="metric-icon">▧</span></div>
+ <div class="ops-form"><label>${t("selectIncident",lang)}<select id="report-incident"><option value="">—</option>${incidents.map(item=>`<option value="${esc(item.id)}">${esc(item.reference)} · ${esc(item.title)}</option>`).join("")}</select></label></div>
+ <div id="incident-report-preview">${empty(t("selectIncident",lang),"")}</div></section>
+ <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>${t("exportData",lang)}</h2><p>${t("backupDescription",lang)}</p></div><span class="metric-icon">⇩</span></div><button class="button secondary" id="export-backup">${t("exportData",lang)}</button></section>`;
+}
+async function renderIncidentReport(id){
+ const host=$("#incident-report-preview");if(!host)return;
+ if(!id){host.innerHTML=empty(t("selectIncident",lang),"");return;}
+ const [incidents,rescues,allocations]=await Promise.all([getAll("incidents"),getAll("rescueRecords"),getAll("incidentResources")]);
+ const incident=incidents.find(item=>item.id===id);if(!incident){host.innerHTML=empty(t("noRecords",lang),"");return;}
+ const linkedRescues=rescues.filter(item=>item.incidentId===id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+ const linkedResources=allocations.filter(item=>item.incidentId===id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+ const stamp=value=>value?fmtDate(value):"—";
+ const statusLog=(incident.commandLog||[]).map(entry=>`<li><strong>${entry.event==="status.changed"?`${t(entry.from,lang)} → ${t(entry.to,lang)}`:t("incidentCreated",lang)}</strong><span>${stamp(entry.at)}</span></li>`).join("");
+ const rescueRows=linkedRescues.map(item=>`<tr><td>${t(item.type,lang)}</td><td>${esc(item.lead)}</td><td>${esc(item.location)}</td><td>${t(item.status,lang)}</td><td>${stamp(item.createdAt)}</td></tr>`).join("");
+ const resourceRows=linkedResources.map(item=>`<tr><td>${esc(item.resourceName)}</td><td>${t(item.kind,lang)}</td><td>${item.quantity}</td><td>${esc(item.assignedTo)}</td><td>${t(item.status,lang)}</td></tr>`).join("");
+ host.innerHTML=`<article class="print-report" id="print-report">
+ <header class="report-header"><div><div class="eyebrow">FIRE / RESCUE · V6</div><h2>${t("incidentReport",lang)}</h2><p>${t("reportReference",lang)}: <strong>${esc(incident.reference)}</strong></p></div><div class="report-stamp">${t("generatedAt",lang)}<br>${stamp(new Date().toISOString())}</div></header>
+ <section class="report-section"><h3>${t("incidentDetails",lang)}</h3><div class="report-grid">
+ <div><small>${t("incidentTitle",lang)}</small><strong>${esc(incident.title)}</strong></div><div><small>${t("status",lang)}</small><strong>${t(incident.status,lang)}</strong></div>
+ <div><small>${t("type",lang)}</small><strong>${t(incident.type,lang)}</strong></div><div><small>${t("priority",lang)}</small><strong>${t(incident.priority,lang)}</strong></div>
+ <div><small>${t("location",lang)}</small><strong>${esc(incident.location||"—")}</strong></div><div><small>${t("commander",lang)}</small><strong>${esc(incident.commander||"—")}</strong></div>
+ <div><small>${t("assignedTeam",lang)}</small><strong>${esc(incident.assignedTeam?t("team"+incident.assignedTeam[0].toUpperCase()+incident.assignedTeam.slice(1),lang):"—")}</strong></div>
+ <div><small>${t("date",lang)}</small><strong>${stamp(incident.createdAt)}</strong></div></div>
+ <div class="report-notes"><small>${t("notes",lang)}</small><p>${esc(incident.notes||"—")}</p></div></section>
+ <section class="report-section"><h3>${t("incidentLog",lang)}</h3>${statusLog?`<ol class="report-timeline">${statusLog}</ol>`:`<p>—</p>`}</section>
+ <section class="report-section"><h3>${t("rescueRecords",lang)} · ${linkedRescues.length}</h3>${linkedRescues.length?`<div class="table-wrap"><table><thead><tr><th>${t("rescueType",lang)}</th><th>${t("rescueLead",lang)}</th><th>${t("rescueLocation",lang)}</th><th>${t("rescueStatus",lang)}</th><th>${t("createdAt",lang)}</th></tr></thead><tbody>${rescueRows}</tbody></table></div>`:`<p>—</p>`}</section>
+ <section class="report-section"><h3>${t("assignmentRecords",lang)} · ${linkedResources.length}</h3>${linkedResources.length?`<div class="table-wrap"><table><thead><tr><th>${t("resourceName",lang)}</th><th>${t("resourceKind",lang)}</th><th>${t("quantity",lang)}</th><th>${t("assignedTo",lang)}</th><th>${t("assignmentStatus",lang)}</th></tr></thead><tbody>${resourceRows}</tbody></table></div>`:`<p>—</p>`}</section>
+ <footer class="report-footer">${t("reportDisclaimer",lang)}</footer></article>
+ <div class="report-actions"><button class="button primary" id="print-incident-report">${t("printReport",lang)}</button></div>`;
+ $("#print-incident-report")?.addEventListener("click",()=>window.print());
+}
 async function render(){
  try{
   const views={dashboard,incidents:incidentsView,resources:()=>renderEquipment(t,lang),map:()=>renderFacilityMap(t,lang),rescue:()=>renderRescue(t,lang),assignments:()=>renderAssignments(t,lang),crews:()=>renderCrews(t,lang),ba:()=>renderBA(t,lang),safety:safetyView,reports:reportsView};
@@ -76,6 +110,7 @@ async function render(){
     await render();
   };
   $("#export-backup")?.addEventListener("click",exportBackup);
+  $("#report-incident")?.addEventListener("change",event=>renderIncidentReport(event.target.value));
  }catch(error){root.innerHTML=`<section class="panel"><h2>Unable to load this view</h2><p>${esc(error.message)}</p></section>`;console.error(error);}
 }
 async function saveIncident(event){

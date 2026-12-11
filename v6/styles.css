@@ -12,3 +12,6 @@
 @media(max-width:560px){.incident-status-select{grid-column:2;max-width:100%;justify-self:start}.incident-row{grid-template-columns:4px minmax(0,1fr)}}
 
 .command-log{margin-top:7px;color:var(--muted);font-size:9px}.command-log summary{cursor:pointer;color:var(--accent);font-weight:700}.command-log p{margin:5px 0 0;padding-inline-start:9px;border-inline-start:2px solid var(--line)}
+
+.map-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:16px}.map-canvas-panel{padding:10px;min-width:0}.map-canvas-wrap{width:100%;overflow:auto;border-radius:10px;background:#0b1728}.facility-map-svg{display:block;width:100%;min-width:560px;height:auto;max-height:640px}.map-layout .panel{min-width:0}
+@media(max-width:900px){.map-layout{grid-template-columns:1fr}.facility-map-svg{max-height:none}}

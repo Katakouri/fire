@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1422">
+<meta name="description" content="Fire & Rescue Command Center V6 — bilingual offline-first operations workspace.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<title>Fire & Rescue Command Center V6</title>
+</head>
+<body>
+<div id="app" class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard" aria-label="Fire Rescue home">
+      <span class="brand-mark">FR</span><span><strong>FIRE / RESCUE</strong><small>COMMAND CENTER <b>V6</b></small></span>
+    </a>
+    <div class="side-label" data-i18n="workspace">WORKSPACE</div>
+    <nav class="nav-list" aria-label="Main navigation">
+      <button class="nav-item active" data-view="dashboard"><span>◫</span><span data-i18n="dashboard">Dashboard</span></button>
+      <button class="nav-item" data-view="incidents"><span>◎</span><span data-i18n="incidents">Incidents</span><i id="incident-count">0</i></button>
+      <button class="nav-item" data-view="resources"><span>▤</span><span data-i18n="resources">Resources</span></button>
+      <button class="nav-item" data-view="safety"><span>⬡</span><span data-i18n="safety">Safety & Readiness</span></button>
+      <button class="nav-item" data-view="reports"><span>▧</span><span data-i18n="reports">Reports</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="offline-card"><span class="pulse"></span><div><strong data-i18n="offlineReady">Offline workspace ready</strong><small data-i18n="localData">Data stored on this device</small></div></div>
+      <div class="side-foot">V6.0.0 · BUILDING THE NEXT STANDARD</div>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Open menu">☰</button>
+      <div class="breadcrumbs"><span data-i18n="workspace">WORKSPACE</span><b>/</b><strong id="page-name">Dashboard</strong></div>
+      <div class="top-actions">
+        <span class="system-status"><i></i><span data-i18n="localMode">LOCAL MODE</span></span>
+        <button class="icon-button" id="theme-toggle" aria-label="Toggle theme">◐</button>
+        <button class="lang-button" id="lang-toggle">EN</button>
+      </div>
+    </header>
+    <section class="content" id="view-root" aria-live="polite"></section>
+    <footer class="disclaimer"><span>ⓘ</span><span data-i18n="disclaimer">Operational support and training workspace. Always follow approved procedures, command authority and site emergency plans.</span></footer>
+  </main>
+</div>
+<div class="toast-region" id="toasts" aria-live="polite"></div>
+<dialog id="incident-dialog" class="modal">
+  <form method="dialog" id="incident-form">
+    <div class="modal-head"><div><span class="eyebrow" data-i18n="newRecord">NEW RECORD</span><h2 data-i18n="createIncident">Create incident</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+    <label><span data-i18n="incidentTitle">Incident title</span><input name="title" required maxlength="100" placeholder="e.g. Vehicle collision"></label>
+    <div class="form-grid">
+      <label><span data-i18n="type">Type</span><select name="type"><option value="fire">Fire</option><option value="rescue">Rescue</option><option value="vehicle">Vehicle accident</option><option value="hazmat">HazMat</option><option value="other">Other</option></select></label>
+      <label><span data-i18n="priority">Priority</span><select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+    </div>
+    <label><span data-i18n="location">Location</span><input name="location" maxlength="120" placeholder="Site / area"></label>
+    <label><span data-i18n="notes">Initial notes</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
+    <div class="modal-actions"><button class="button secondary" value="cancel" data-i18n="cancel">Cancel</button><button class="button primary" id="save-incident" type="submit" data-i18n="saveIncident">Save incident</button></div>
+  </form>
+</dialog>
+<script type="module" src="./src/main.js"></script>
+</body></html>

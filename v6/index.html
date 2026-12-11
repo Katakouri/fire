@@ -51,10 +51,14 @@
     <div class="modal-head"><div><span class="eyebrow" data-i18n="newRecord">NEW RECORD</span><h2 data-i18n="createIncident">Create incident</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
     <label><span data-i18n="incidentTitle">Incident title</span><input name="title" required maxlength="100" placeholder="e.g. Vehicle collision"></label>
     <div class="form-grid">
-      <label><span data-i18n="type">Type</span><select name="type"><option value="fire">Fire</option><option value="rescue">Rescue</option><option value="vehicle">Vehicle accident</option><option value="hazmat">HazMat</option><option value="other">Other</option></select></label>
-      <label><span data-i18n="priority">Priority</span><select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+      <label><span data-i18n="type">Type</span><select name="type"><option value="fire" data-i18n="fire">Fire</option><option value="rescue" data-i18n="rescue">Rescue</option><option value="vehicle" data-i18n="vehicle">Vehicle accident</option><option value="hazmat" data-i18n="hazmat">HazMat</option><option value="other" data-i18n="other">Other</option></select></label>
+      <label><span data-i18n="priority">Priority</span><select name="priority"><option value="high" data-i18n="high">High</option><option value="medium" selected data-i18n="medium">Medium</option><option value="low" data-i18n="low">Low</option></select></label>
     </div>
     <label><span data-i18n="location">Location</span><input name="location" maxlength="120" placeholder="Site / area"></label>
+    <div class="form-grid">
+      <label><span data-i18n="commander">Incident commander</span><input name="commander" maxlength="90" data-i18n-placeholder="commandPlaceholder" placeholder="Commander name"></label>
+      <label><span data-i18n="assignedTeam">Assigned team</span><select name="assignedTeam"><option value="alpha" data-i18n="teamAlpha">Team Alpha</option><option value="bravo" data-i18n="teamBravo">Team Bravo</option><option value="charlie" data-i18n="teamCharlie">Team Charlie</option><option value="delta" data-i18n="teamDelta">Team Delta</option></select></label>
+    </div>
     <label><span data-i18n="notes">Initial notes</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
     <div class="modal-actions"><button class="button secondary" value="cancel" data-i18n="cancel">Cancel</button><button class="button primary" id="save-incident" type="submit" data-i18n="saveIncident">Save incident</button></div>
   </form>

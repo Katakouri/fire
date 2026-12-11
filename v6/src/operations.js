@@ -3,7 +3,7 @@ import {getAll,put,audit} from "./db.js";
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const stamp = (value,lang) => value ? new Intl.DateTimeFormat(lang==="ar"?"ar-QA":"en-GB",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)) : "—";
 const teams = ["alpha","bravo","charlie","delta"];
-const roles = ["firefighter","crewCommander","operator","rescue","medical"];
+const roles = ["firefighter","crewCommander","operator","rescueTech","medical"];
 
 export async function renderCrews(t,lang){
   const crew=(await getAll("crews")).sort((a,b)=>a.name.localeCompare(b.name));
@@ -42,7 +42,7 @@ export async function renderBA(t,lang){
       <div class="form-grid">
         <label>${t("wearer",lang)}<input name="wearer" maxlength="90" required></label>
         <label>${t("cylinderId",lang)}<input name="cylinderId" maxlength="40" required></label>
-        <label>${t("pressure",lang)}<input name="pressure" type="number" min="0" max="400" step="1" required></label>
+        <label>${t("pressure",lang)}<input name="pressure" type="number" min="0" step="1" required></label>
         <label>${t("entryTime",lang)}<input name="entryAt" type="datetime-local" required></label>
         <label>${t("expectedCheck",lang)}<input name="plannedCheckAt" type="datetime-local"></label>
       </div>
@@ -67,7 +67,7 @@ export function bindOperations(root,{t,lang,toast,refresh}){
     event.preventDefault();
     const data=Object.fromEntries(new FormData(event.currentTarget).entries());
     const pressure=Number(data.pressure);
-    if(!Number.isFinite(pressure)||pressure<0||pressure>400){toast(t("pressure",lang)+" · 0–400 bar","error");return;}
+    if(!Number.isFinite(pressure)||pressure<=0){toast(t("pressure",lang),"error");return;}
     const entryAt=new Date(data.entryAt);
     if(Number.isNaN(entryAt.getTime()))return;
     const planned=data.plannedCheckAt?new Date(data.plannedCheckAt):null;

@@ -208,6 +208,6 @@ test("facility map provides offline pan, zoom, marker placement and layer contro
   for (const control of ["map-zoom-in","map-zoom-out","map-place-mode","data-map-layer","pointermove","facility.map.feature.moved"]) {
     assert.ok(source.includes(control), "Missing map capability " + control);
   }
-  assert.match(sw, /frmcc-v6-shell-10/);
+  assert.match(sw, /frmcc-v6-shell-11/);
   assert.ok(sw.includes("./src/facility-map.js"));
 });

@@ -3,6 +3,7 @@ import {getAll,put,audit,exportSnapshot} from "./db.js";
 import {renderCrews,renderBA,bindOperations} from "./operations.js";
 import {renderEquipment,bindEquipment} from "./equipment.js";
 import {renderFacilityMap,bindFacilityMap} from "./facility-map.js";
+import {renderRescue,renderAssignments,bindRescueAndAssignments} from "./rescue-command.js";
 let lang = localStorage.getItem("frmcc-v6-lang") || "ar";
 let theme = localStorage.getItem("frmcc-v6-theme") || "dark";
 let currentView = "dashboard";
@@ -48,7 +49,7 @@ async function safetyView(){return heading("workspace","safetyTitle","safetySub"
 async function reportsView(){return heading("workspace","reportsTitle","reportsSub")+ `<section class="page-card"><div class="panel-head"><div><h2>${t("exportData",lang)}</h2><p>${t("reportsSub",lang)}</p></div><span class="metric-icon">⇩</span></div><button class="button primary" id="export-backup">${t("exportData",lang)}</button></section>`;}
 async function render(){
  try{
-  const views={dashboard,incidents:incidentsView,resources:()=>renderEquipment(t,lang),map:()=>renderFacilityMap(t,lang),crews:()=>renderCrews(t,lang),ba:()=>renderBA(t,lang),safety:safetyView,reports:reportsView};
+  const views={dashboard,incidents:incidentsView,resources:()=>renderEquipment(t,lang),map:()=>renderFacilityMap(t,lang),rescue:()=>renderRescue(t,lang),assignments:()=>renderAssignments(t,lang),crews:()=>renderCrews(t,lang),ba:()=>renderBA(t,lang),safety:safetyView,reports:reportsView};
   root.innerHTML=await views[currentView]();
   $("#incident-count").textContent=(await getAll("incidents")).filter(x=>!["closed","resolved"].includes(x.status)).length;
   $("#new-incident")?.addEventListener("click",()=>dialog.showModal());
@@ -58,6 +59,7 @@ async function render(){
   bindOperations(root,{t,lang,toast,refresh:render});
   bindEquipment(root,{t,lang,toast,refresh:render});
   bindFacilityMap(root,{t,lang,toast,refresh:render});
+  bindRescueAndAssignments(root,{t,lang,toast,refresh:render});
   root.onchange=async event=>{
     const select=event.target.closest("[data-incident-status]");
     if(!select)return;

@@ -12,7 +12,9 @@ async function incidentOptions(t){
 export async function renderIncidentCommand(t,lang){
  const [incidents,objectives,actions,sectors,handovers,timeline]=await Promise.all(["incidents","commandObjectives","commandActions","incidentSectors","handoverRecords","commandTimeline"].map(getAll));
  const active=incidents.filter(x=>!["closed","resolved"].includes(x.status)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
- const options='<option value="">—</option>'+active.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.reference)+' · '+esc(x.title)+'</option>').join("");
+ const activeId=active.some(x=>x.id===selectedIncidentId)?selectedIncidentId:(active[0]?.id||"");
+ selectedIncidentId=activeId;
+ const options='<option value="">—</option>'+active.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===activeId?"selected":"")+'>'+esc(x.reference)+' · '+esc(x.title)+'</option>').join("");
  const count=items=>items.length;
  const panel=(title,form,records,emptyKey)=>'<section class="panel command-panel"><div class="panel-head"><div><h2>'+title+'</h2><p>'+t("localData",lang)+'</p></div><span class="metric-icon">◎</span></div>'+form+(records.length?'<div class="command-record-list">'+records.map(r=>'<article class="command-record"><div><strong>'+esc(r.title||r.name||r.summary||r.outgoing||"")+'</strong><small>'+stamp(r.createdAt||r.at,lang)+' · '+esc(r.owner||r.supervisor||r.incoming||"")+'</small>'+(r.notes?'<p>'+esc(r.notes)+'</p>':"")+'</div>'+(r.status?'<select data-command-status="'+r.store+'" data-record-id="'+r.id+'">'+states.map(s=>'<option value="'+s+'" '+(r.status===s?"selected":"")+'>'+t(s,lang)+'</option>').join("")+'</select>':"")+'</article>').join("")+'</div>':'<div class="empty-state">'+t(emptyKey,lang)+'</div>')+'</section>';
  const incidentField='<label>'+t("incidentLink",lang)+'<select name="incidentId" required>'+options+'</select></label>';
@@ -22,8 +24,6 @@ export async function renderIncidentCommand(t,lang){
  const handoverForm='<form class="ops-form" data-command-form="handover">'+incidentField+'<div class="form-grid"><label>'+t("outgoingCommander",lang)+'<input name="outgoing" maxlength="90" required></label><label>'+t("incomingCommander",lang)+'<input name="incoming" maxlength="90" required></label></div><label>'+t("situationSummary",lang)+'<textarea name="summary" rows="3" maxlength="1500" required></textarea></label><label>'+t("outstandingRisks",lang)+'<textarea name="risks" rows="2" maxlength="1000"></textarea></label><label>'+t("outstandingActions",lang)+'<textarea name="actions" rows="2" maxlength="1000"></textarea></label><button class="button primary">'+t("recordHandover",lang)+'</button></form>';
  const timelineForm='<form class="ops-form" data-command-form="timeline">'+incidentField+'<label>'+t("eventTitle",lang)+'<input name="title" maxlength="140" required></label><label>'+t("eventDetails",lang)+'<textarea name="notes" rows="2" maxlength="1000"></textarea></label><button class="button primary">'+t("addTimelineEvent",lang)+'</button></form>';
  const forIncident=(items,id)=>items.filter(x=>x.incidentId===id).sort((a,b)=>(b.createdAt||b.at).localeCompare(a.createdAt||a.at));
- const activeId=active.some(x=>x.id===selectedIncidentId)?selectedIncidentId:(active[0]?.id||"");
- selectedIncidentId=activeId;
  const objectiveRecords=forIncident(objectives,activeId),actionRecords=forIncident(actions,activeId),sectorRecords=forIncident(sectors,activeId),handoverRecords=forIncident(handovers,activeId),timelineRecords=forIncident(timeline,activeId);
  const card=(label,value)=>'<div class="metric-card"><div class="metric-top"><span>'+label+'</span></div><div class="metric-value">'+value+'</div></div>';
  const timelineHtml=timelineRecords.length?'<ol class="report-timeline">'+timelineRecords.map(x=>'<li><strong>'+esc(x.title)+'</strong><span>'+stamp(x.at,lang)+'</span></li>').join("")+'</ol>':'<div class="empty-state">'+t("noTimeline",lang)+'</div>';
@@ -51,7 +51,7 @@ export function bindIncidentCommand(root,{t,lang,toast,refresh}){
   };
   const config=configs[kind];if(!config)return;
   if(!Object.values(config.record).some(v=>typeof v==="string"&&v.trim()))return;
-  const record={id,incidentId:data.incidentId,...config.record,createdAt:now,updatedAt:now};
+  const record={id,incidentId:data.incidentId,store:config.store,...config.record,createdAt:now,updatedAt:now};
   await put(config.store,record);await audit(config.action,{id,incidentId:data.incidentId}); 
   if(kind!=="timeline"){await put("commandTimeline",{id:crypto.randomUUID(),incidentId:data.incidentId,title:t(kind==="handover"?"recordHandover":kind==="sector"?"addSector":kind==="objective"?"addObjective":"addAction",lang),notes:record.title||record.name||record.summary,at:now,createdAt:now});}
   toast(t("commandRecordSaved",lang));await refresh();

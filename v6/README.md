@@ -2,7 +2,16 @@
 
 A greenfield rebuild workspace, developed separately from the existing V5 application.
 
-## Run locally
+## Run locally on Windows
+
+1. Extract the downloaded ZIP file.
+2. Open the extracted project folder, then open the `v6` folder.
+3. Double-click `start-windows.bat`.
+4. Keep the black server window open while using the app. Your browser opens at `http://127.0.0.1:8080`.
+
+Python 3 must be installed. If the launcher says Python was not found, install it from [python.org](https://www.python.org/downloads/) and enable **Add Python to PATH**.
+
+## Run locally with a command
 
 Serve this folder over HTTP (service workers do not work from a `file://` URL):
 

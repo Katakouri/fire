@@ -184,3 +184,19 @@ test("backup restore validates and restores every V6 store", async () => {
   assert.match(main, /importSnapshot\(snapshot\)/);
   assert.match(main, /confirmImport/);
 });
+
+
+test("Windows launcher and local HTTP instructions are included", async () => {
+  const launcher = await readFile(new URL("../start-windows.bat", import.meta.url), "utf8");
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(launcher, /http\.server 8080/);
+  assert.match(launcher, /127\.0\.0\.1:8080/);
+  assert.match(readme, /start-windows\.bat/);
+  assert.match(readme, /file:\/\//);
+});
+
+test("incident command records retain their store key for status updates", async () => {
+  const module = await readFile(new URL("../src/incident-command.js", import.meta.url), "utf8");
+  assert.match(module, /store:config\.store/);
+  assert.match(module, /selected/);
+});

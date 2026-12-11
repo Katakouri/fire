@@ -53,3 +53,24 @@ export async function exportSnapshot() {
   for (const store of STORES) snapshot.stores[store] = await getAll(store);
   return snapshot;
 }
+
+export async function importSnapshot(snapshot) {
+  if (!snapshot || snapshot.format !== "frmcc-v6-backup" || !snapshot.stores || typeof snapshot.stores !== "object") throw new Error("This is not a valid Fire & Rescue V6 backup.");
+  for (const name of STORES) {
+    const records = snapshot.stores[name] ?? [];
+    if (!Array.isArray(records) || records.some(record => !record || typeof record.id !== "string")) throw new Error("Backup contains invalid records in " + name + ".");
+  }
+  const db = await openDatabase();
+  await new Promise((resolve,reject) => {
+    const tx = db.transaction(STORES,"readwrite");
+    for (const name of STORES) {
+      const store = tx.objectStore(name);
+      store.clear();
+      for (const record of (snapshot.stores[name] ?? [])) store.put(record);
+    }
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error ?? new Error("Backup restore failed."));
+    tx.onabort = () => reject(tx.error ?? new Error("Backup restore was cancelled."));
+  });
+  return true;
+}

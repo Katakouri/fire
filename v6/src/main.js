@@ -1,5 +1,5 @@
 import {t,messages} from "./i18n.js";
-import {getAll,put,audit,exportSnapshot} from "./db.js";
+import {getAll,put,audit,exportSnapshot,importSnapshot} from "./db.js";
 import {renderCrews,renderBA,bindOperations} from "./operations.js";
 import {renderEquipment,bindEquipment} from "./equipment.js";
 import {renderFacilityMap,bindFacilityMap} from "./facility-map.js";
@@ -53,7 +53,7 @@ async function reportsView(){
  `<section class="panel"><div class="panel-head"><div><h2>${t("incidentReport",lang)}</h2><p>${t("reportDescription",lang)}</p></div><span class="metric-icon">▧</span></div>
  <div class="ops-form"><label>${t("selectIncident",lang)}<select id="report-incident"><option value="">—</option>${incidents.map(item=>`<option value="${esc(item.id)}">${esc(item.reference)} · ${esc(item.title)}</option>`).join("")}</select></label></div>
  <div id="incident-report-preview">${empty(t("selectIncident",lang),"")}</div></section>
- <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>${t("exportData",lang)}</h2><p>${t("backupDescription",lang)}</p></div><span class="metric-icon">⇩</span></div><button class="button secondary" id="export-backup">${t("exportData",lang)}</button></section>`;
+ <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>${t("exportData",lang)}</h2><p>${t("backupDescription",lang)}</p></div><span class="metric-icon">⇩</span></div><div class="backup-actions"><button class="button secondary" id="export-backup">${t("exportData",lang)}</button><button class="button secondary" id="import-backup">${t("importBackup",lang)}</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div><p class="backup-warning">${t("importWarning",lang)}</p></section>`;
 }
 async function renderIncidentReport(id){
  const host=$("#incident-report-preview");if(!host)return;
@@ -112,6 +112,8 @@ async function render(){
     await render();
   };
   $("#export-backup")?.addEventListener("click",exportBackup);
+  $("#import-backup")?.addEventListener("click",()=>$("#backup-file")?.click());
+  $("#backup-file")?.addEventListener("change",importBackupFile);
   $("#report-incident")?.addEventListener("change",event=>renderIncidentReport(event.target.value));
  }catch(error){root.innerHTML=`<section class="panel"><h2>Unable to load this view</h2><p>${esc(error.message)}</p></section>`;console.error(error);}
 }
@@ -119,6 +121,16 @@ async function saveIncident(event){
  event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());const now=new Date().toISOString();
  const all=await getAll("incidents");const incident={id:crypto.randomUUID(),commandLog:[{id:crypto.randomUUID(),event:"incident.created",at:now}],reference:`INC-${new Date().getFullYear()}-${String(all.length+1).padStart(4,"0")}`,...data,status:"open",createdAt:now,updatedAt:now};
  await put("incidents",incident);await audit("incident.created",incident.reference);form.reset();dialog.close();toast(t("newIncidentToast",lang));render();
+}
+async function importBackupFile(event){
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(!window.confirm(t("confirmImport",lang)))return;
+  const snapshot=JSON.parse(await file.text());
+  await importSnapshot(snapshot);await audit("backup.restored",{fileName:file.name});
+  toast(t("importReady",lang));await render();
+ }catch(error){toast(error.message,"error");}
+ finally{event.target.value="";}
 }
 async function exportBackup(){
  const snapshot=await exportSnapshot();const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`frmcc-v6-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast(t("exportReady",lang));

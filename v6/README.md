@@ -28,7 +28,7 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 - Equipment register with conservative unverified-by-default status.
 - Inspection records with inspector, inspection type, result, notes and history; a recorded pass marks an item available, while a fail marks it for maintenance.
 - Local IndexedDB persistence and audit events.
-- Portable JSON backup export.
+- Printable incident reports for a selected incident, including incident details, command-log history, linked rescue records and resource assignments. Browser print dialog supports printing or saving the report as PDF.\n- Portable JSON backup export.
 - Installable PWA manifest and service-worker application-shell caching.
 - Initial Node.js smoke tests and GitHub Actions workflow.
 
@@ -40,7 +40,7 @@ The facility map is an empty user-authored schematic, not a survey, geospatial n
 
 Equipment inspection outcomes are entered by the user and are not independent certification. The application does not enforce an organization's inspection checklist, frequencies or competency requirements.
 
-Rescue records and resource allocations are local documentation only. They do not dispatch or track live resources, verify personnel or equipment availability, or provide rescue tactics. Confirm all real-world assignments through approved command and communication systems.
+Incident reports are generated from locally stored records and should be checked for accuracy before official use. PDF output uses the browser print dialog and its Save as PDF option.\n\nRescue records and resource allocations are local documentation only. They do not dispatch or track live resources, verify personnel or equipment availability, or provide rescue tactics. Confirm all real-world assignments through approved command and communication systems.
 
 The incident lifecycle is a local record and does not replace formal incident command, dispatch, communications, accountability, or handover procedures.
 

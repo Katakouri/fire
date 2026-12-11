@@ -1,6 +1,6 @@
 export const messages = {
   en: {
-    workspace:"WORKSPACE",dashboard:"Dashboard",incidents:"Incidents",resources:"Resources",crews:"Firefighter Teams",baBoard:"SCBA Control",ba:"SCBA Control",safety:"Safety & Readiness",reports:"Reports",
+    workspace:"WORKSPACE",dashboard:"Dashboard",incidents:"Incidents",resources:"Resources",crews:"Firefighter Teams",baBoard:"SCBA Control",ba:"SCBA Control",commander:"Incident commander",assignedTeam:"Assigned team",commandPlaceholder:"Commander name",safety:"Safety & Readiness",reports:"Reports",
     offlineReady:"Offline workspace ready",localData:"Data stored on this device",localMode:"LOCAL MODE",disclaimer:"Operational support and training workspace. Always follow approved procedures, command authority and site emergency plans.",
     overview:"OPERATIONAL OVERVIEW",welcome:"Command overview",welcomeSub:"A clear picture of incidents, readiness and field resources.",newIncident:"+ New incident",
     activeIncidents:"Active incidents",resourcesReady:"Resources ready",openChecks:"Open inspections",responseTeams:"Response teams",
@@ -15,7 +15,7 @@ export const messages = {
     noRecords:"No records yet",search:"Search incidents",active:"Active",all:"All",priorityHigh:"High priority",records:"Records",theme:"Theme",addFirefighter:"Add firefighter",fullName:"Full name",role:"Role / qualification",team:"Team",memberList:"Team roster",noCrew:"No firefighters registered",crewSaved:"Firefighter record saved",baTitle:"Breathing apparatus board",baSub:"Log wearer entry and record exit / accountability updates",wearer:"Wearer name",cylinderId:"Cylinder ID",pressure:"Starting pressure (bar)",entryTime:"Entry time",expectedCheck:"Planned check-in time",logEntry:"Log BA entry",baRecords:"BA entries",noBa:"No BA entries recorded",entered:"Entry logged",exited:"Exited",markExit:"Record exit",baSaved:"BA entry saved",exitSaved:"Exit recorded",safetyCaution:"Tracking aid only. It does not calculate safe working time or replace BA control procedures, entry control, communications, emergency plans or manufacturer guidance.",teamAlpha:"Team Alpha",teamBravo:"Team Bravo",teamCharlie:"Team Charlie",teamDelta:"Team Delta",firefighter:"Firefighter",crewCommander:"Crew commander",operator:"Operator",rescueTech:"Rescue technician",medical:"First aider"
   },
   ar: {
-    workspace:"مساحة العمل",dashboard:"لوحة القيادة",incidents:"البلاغات",resources:"الموارد",crews:"فرق الإطفاء",baBoard:"مراقبة أجهزة التنفس",ba:"مراقبة أجهزة التنفس",safety:"السلامة والجاهزية",reports:"التقارير",
+    workspace:"مساحة العمل",dashboard:"لوحة القيادة",incidents:"البلاغات",resources:"الموارد",crews:"فرق الإطفاء",baBoard:"مراقبة أجهزة التنفس",ba:"مراقبة أجهزة التنفس",commander:"قائد الحادث",assignedTeam:"الفريق المكلف",commandPlaceholder:"اسم قائد الحادث",safety:"السلامة والجاهزية",reports:"التقارير",
     offlineReady:"مساحة العمل دون اتصال جاهزة",localData:"البيانات محفوظة على هذا الجهاز",localMode:"وضع محلي",disclaimer:"مساحة لدعم العمليات والتدريب. التزم دائماً بالإجراءات المعتمدة وسلطة القيادة وخطط الطوارئ بالموقع.",
     overview:"نظرة عامة تشغيلية",welcome:"نظرة عامة للقيادة",welcomeSub:"صورة واضحة عن البلاغات والجاهزية والموارد الميدانية.",newIncident:"+ بلاغ جديد",
     activeIncidents:"البلاغات النشطة",resourcesReady:"الموارد الجاهزة",openChecks:"الفحوصات المفتوحة",responseTeams:"فرق الاستجابة",

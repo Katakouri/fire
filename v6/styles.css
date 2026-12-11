@@ -7,3 +7,6 @@
 
 .ops-form{display:grid;gap:12px}.ops-form label{display:grid;gap:7px;color:var(--muted);font-size:10px;font-weight:700}.ops-form input,.ops-form select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px;font:inherit;font-size:11px;outline:none}.ops-form input:focus,.ops-form select:focus{border-color:var(--accent)}.ops-form .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ops-form .button{justify-self:start;min-height:42px}
 @media(max-width:560px){.ops-form .form-grid{grid-template-columns:1fr}.incident-row{grid-template-columns:4px minmax(0,1fr)}.incident-row .status-pill{grid-column:2;justify-self:start}}
+
+.incident-status-select{max-width:125px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 8px;font-size:9px;font-weight:700}.incident-status-select:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+@media(max-width:560px){.incident-status-select{grid-column:2;max-width:100%;justify-self:start}.incident-row{grid-template-columns:4px minmax(0,1fr)}}

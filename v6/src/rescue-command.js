@@ -1,7 +1,7 @@
 import {getAll,put,audit} from "./db.js";
 
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const date=value=>value?new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"—";
+const date=(value,lang)=>value?new Intl.DateTimeFormat(lang==="ar"?"ar-QA":"en-GB",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"—";
 const rescueStates=["planned","inProgress","paused","completed"];
 const assignmentStates=["requested","assigned","deployed","released"];
 const rescueKinds=["rescue","confinedSpace","ropeRescue","vehicleRescue","waterRescue","other"];
@@ -27,7 +27,7 @@ export async function renderRescue(t,lang){
  '<label>'+t("rescueStatus",lang)+'<select name="status">'+rescueStates.map(k=>'<option value="'+k+'">'+t(k,lang)+'</option>').join("")+'</select></label>'+
  '<button class="button primary" type="submit">'+t("addRescueRecord",lang)+'</button></form></section>'+
  '<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>'+t("rescueRecords",lang)+' · '+records.length+'</h2></div></div>'+
- (records.length?'<div class="table-wrap"><table><thead><tr><th>'+t("incidentLink",lang)+'</th><th>'+t("rescueType",lang)+'</th><th>'+t("rescueLead",lang)+'</th><th>'+t("rescueLocation",lang)+'</th><th>'+t("rescueStatus",lang)+'</th><th>'+t("createdAt",lang)+'</th></tr></thead><tbody>'+records.map(r=>{const inc=incidents.find(x=>x.id===r.incidentId);return '<tr><td>'+esc(inc?.reference||"—")+'</td><td>'+t(r.type,lang)+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.location)+'</td><td><select class="incident-status-select" data-rescue-status="'+r.id+'">'+rescueStates.map(s=>'<option value="'+s+'" '+(r.status===s?"selected":"")+'>'+t(s,lang)+'</option>').join("")+'</select></td><td>'+date(r.createdAt)+'</td></tr>';}).join("")+'</tbody></table></div>':'<div class="empty-state"><b>'+t("noRescueRecords",lang)+'</b></div>')+'</section>';
+ (records.length?'<div class="table-wrap"><table><thead><tr><th>'+t("incidentLink",lang)+'</th><th>'+t("rescueType",lang)+'</th><th>'+t("rescueLead",lang)+'</th><th>'+t("rescueLocation",lang)+'</th><th>'+t("rescueStatus",lang)+'</th><th>'+t("createdAt",lang)+'</th></tr></thead><tbody>'+records.map(r=>{const inc=incidents.find(x=>x.id===r.incidentId);return '<tr><td>'+esc(inc?.reference||"—")+'</td><td>'+t(r.type,lang)+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.location)+'</td><td><select class="incident-status-select" data-rescue-status="'+r.id+'">'+rescueStates.map(s=>'<option value="'+s+'" '+(r.status===s?"selected":"")+'>'+t(s,lang)+'</option>').join("")+'</select></td><td>'+date(r.createdAt,lang)+'</td></tr>';}).join("")+'</tbody></table></div>':'<div class="empty-state"><b>'+t("noRescueRecords",lang)+'</b></div>')+'</section>';
 }
 
 export async function renderAssignments(t,lang){

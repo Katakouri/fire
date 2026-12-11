@@ -100,7 +100,7 @@ test("facility map navigation is wired to the map workspace", async () => {
 test("rescue and resource allocation stores are versioned and precached", async () => {
   const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.match(db, /DB_VERSION\\s*=\\s*4/);
+  assert.ok(db.includes("const DB_VERSION = 4;"));
   assert.match(db, /"rescueRecords"/);
   assert.match(db, /"incidentResources"/);
   assert.ok(sw.includes("./src/rescue-command.js"));
@@ -111,10 +111,10 @@ test("rescue and incident resource workflows persist records and audit events", 
   const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   assert.match(module, /renderRescue/);
   assert.match(module, /renderAssignments/);
-  assert.match(module, /rescue\\.record\\.created/);
-  assert.match(module, /incident\\.resource\\.assigned/);
-  assert.match(main, /rescue:\\(\\)=>renderRescue/);
-  assert.match(main, /assignments:\\(\\)=>renderAssignments/);
+  assert.ok(module.includes("rescue.record.created"));
+  assert.ok(module.includes("incident.resource.assigned"));
+  assert.ok(main.includes("rescue:()=>renderRescue"));
+  assert.ok(main.includes("assignments:()=>renderAssignments"));
 });
 
 test("rescue and resource allocation labels exist in Arabic and English", () => {

@@ -1,4 +1,4 @@
-const CACHE = "frmcc-v6-shell-1";
+const CACHE = "frmcc-v6-shell-2";
 const CORE = ["./","./index.html","./styles.css","./manifest.json","./assets/icon.svg","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("frmcc-v6-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

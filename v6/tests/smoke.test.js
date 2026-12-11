@@ -100,7 +100,7 @@ test("facility map navigation is wired to the map workspace", async () => {
 test("rescue and resource allocation stores are versioned and precached", async () => {
   const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(db.includes("const DB_VERSION = 4;"));
+  assert.ok(db.includes("const DB_VERSION = 5;"));
   assert.match(db, /"rescueRecords"/);
   assert.match(db, /"incidentResources"/);
   assert.ok(sw.includes("./src/rescue-command.js"));
@@ -151,5 +151,25 @@ test("incident report labels are translated in Arabic and English", () => {
 
 test("database schema test matches current additive version", async () => {
   const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
-  assert.ok(db.includes("const DB_VERSION = 4;"));
+  assert.ok(db.includes("const DB_VERSION = 5;"));
+});
+
+
+test("incident command workspace includes additive stores, offline module and navigation", async () => {
+  const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
+  const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const module = await readFile(new URL("../src/incident-command.js", import.meta.url), "utf8");
+  assert.ok(db.includes("const DB_VERSION = 5;"));
+  for (const store of ["commandObjectives","commandActions","incidentSectors","handoverRecords","commandTimeline"]) assert.ok(db.includes(store));
+  assert.ok(sw.includes("./src/incident-command.js"));
+  assert.match(html, /data-view="command"/);
+  for (const workflow of ["objective","action","sector","handover","timeline"]) assert.ok(module.includes('data-command-form="'+workflow+'"'));
+});
+
+test("incident command labels have Arabic and English translations", () => {
+  for (const key of ["incidentCommand","objectives","actions","sectors","handovers","operationalTimeline","commandSafetyNote","addObjective","addAction","addSector","recordHandover","addTimelineEvent"]) {
+    assert.ok(messages.en[key], "English missing " + key);
+    assert.ok(messages.ar[key], "Arabic missing " + key);
+  }
 });

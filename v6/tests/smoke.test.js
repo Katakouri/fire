@@ -18,7 +18,7 @@ test("both language dictionaries contain core command labels", () => {
 test("offline database uses a versioned V6 namespace and new stores", async () => {
   const source = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
   assert.match(source, /frmcc-v6/);
-  assert.match(source, /DB_VERSION\s*=\s*3/);
+  assert.match(source, /DB_VERSION\s*=\s*4/);
   assert.match(source, /indexedDB\.open/);
   assert.match(source, /"crews"/);
   assert.match(source, /"baEntries"/);

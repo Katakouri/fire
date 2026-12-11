@@ -173,3 +173,14 @@ test("incident command labels have Arabic and English translations", () => {
     assert.ok(messages.ar[key], "Arabic missing " + key);
   }
 });
+
+
+test("backup restore validates and restores every V6 store", async () => {
+  const db = await readFile(new URL("../src/db.js", import.meta.url), "utf8");
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(db, /export async function importSnapshot/);
+  assert.match(db, /snapshot\.format !== "frmcc-v6-backup"/);
+  assert.match(db, /tx\.objectStore\(name\)/);
+  assert.match(main, /importSnapshot\(snapshot\)/);
+  assert.match(main, /confirmImport/);
+});

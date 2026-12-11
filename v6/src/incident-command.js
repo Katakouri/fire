@@ -9,7 +9,6 @@ async function incidentOptions(t){
  const incidents=(await getAll("incidents")).filter(x=>x.status!=="closed").sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
  return '<option value="">—</option>'+incidents.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.reference)+' · '+esc(x.title)+'</option>').join("");
 }
-const select=(name,values,t)=>'<select name="'+name+'">'+values.map(v=>'<option value="'+v+'">'+t(v,arguments[3])+'</option>').join("")+'</select>';
 export async function renderIncidentCommand(t,lang){
  const [incidents,objectives,actions,sectors,handovers,timeline]=await Promise.all(["incidents","commandObjectives","commandActions","incidentSectors","handoverRecords","commandTimeline"].map(getAll));
  const active=incidents.filter(x=>!["closed","resolved"].includes(x.status)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));

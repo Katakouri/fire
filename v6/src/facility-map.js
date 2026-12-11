@@ -68,9 +68,9 @@ export function bindFacilityMap(root,{t,lang,toast,refresh}){
   svg?.addEventListener("wheel",event=>{event.preventDefault();const p=point(event),factor=event.deltaY<0?.88:1.14;const w=clamp(view.w*factor,250,1000),h=w*.7;view.x=clamp(p.x-(p.x-view.x)*w/view.w,0,1000-w);view.y=clamp(p.y-(p.y-view.y)*h/view.h,0,700-h);view.w=w;view.h=h;drawView();},{passive:false});
   svg?.addEventListener("pointerdown",event=>{
     const markerNode=event.target.closest("[data-map-marker]"),p=point(event);
-    if(markerNode){gesture={kind:"marker",id:markerNode.dataset.mapMarker,startX:p.x,startY:p.y,originX:Number(markerNode.dataset.x),originY:Number(markerNode.dataset.y),node:markerNode};}
+    if(markerNode){gesture={kind:"marker",id:markerNode.dataset.mapMarker,startX:p.x,startY:p.y,clientX:event.clientX,clientY:event.clientY,originX:Number(markerNode.dataset.x),originY:Number(markerNode.dataset.y),node:markerNode};}
     else if(placeMode?.checked){const x=Math.round(clamp(p.x,45,955)),y=Math.round(clamp(p.y,65,650));form.elements.x.value=x;form.elements.y.value=y;form.elements.label.focus();placeMode.checked=false;toast(t("mapPointSelected",lang));return;}
-    else gesture={kind:"pan",x:p.x,y:p.y,viewX:view.x,viewY:view.y};
+    else gesture={kind:"pan",clientX:event.clientX,clientY:event.clientY,viewX:view.x,viewY:view.y};
     svg.setPointerCapture(event.pointerId);
   });
   svg?.addEventListener("pointermove",event=>{

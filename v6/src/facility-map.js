@@ -5,8 +5,8 @@ const kinds=["building","tank","hydrant","esd","muster","gate","road"];
 const colors={building:"#3b82f6",tank:"#06b6d4",hydrant:"#22d3ee",esd:"#ef4444",muster:"#22c55e",gate:"#f59e0b",road:"#94a3b8"};
 
 function marker(feature){
-  const x=feature.x,y=feature.y,label=esc(feature.label),color=colors[feature.type]||"#94a3b8";
-  if(feature.type==="road")return `<g><path d="M ${x} ${y} h 110" stroke="#475569" stroke-width="15" stroke-linecap="round"/><path d="M ${x} ${y} h 110" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="9 7"/><text x="${x+55}" y="${y-14}" fill="#f8fafc" font-size="13" text-anchor="middle">${label}</text></g>`;
+  const x=feature.x,y=feature.y,label=esc(feature.label),color=colors[feature.type]||"#94a3b8",roadEnd=Math.min(x+110,988);
+  if(feature.type==="road")return `<g><path d="M ${x} ${y} h ${roadEnd-x}" stroke="#475569" stroke-width="15" stroke-linecap="round"/><path d="M ${x} ${y} h ${roadEnd-x}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="9 7"/><text x="${(x+roadEnd)/2}" y="${y-14}" fill="#f8fafc" font-size="13" text-anchor="middle">${label}</text></g>`;
   if(feature.type==="tank")return `<g><circle cx="${x}" cy="${y}" r="27" fill="${color}" fill-opacity=".3" stroke="${color}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#e2e8f0" stroke-opacity=".6"/><text x="${x}" y="${y+48}" fill="#f8fafc" font-size="13" text-anchor="middle">${label}</text></g>`;
   if(feature.type==="esd")return `<g><path d="M ${x} ${y-19} l 19 19 -19 19 -19 -19 z" fill="${color}" stroke="#fee2e2" stroke-width="2"/><text x="${x}" y="${y+39}" fill="#f8fafc" font-size="13" text-anchor="middle">${label}</text></g>`;
   if(feature.type==="hydrant")return `<g><circle cx="${x}" cy="${y}" r="17" fill="${color}" stroke="#e0f2fe" stroke-width="2"/><text x="${x}" y="${y+5}" fill="#082f49" font-size="15" font-weight="900" text-anchor="middle">H</text><text x="${x}" y="${y+36}" fill="#f8fafc" font-size="13" text-anchor="middle">${label}</text></g>`;

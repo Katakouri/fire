@@ -58,7 +58,23 @@ async function render(){
   $("#quick-incident")?.addEventListener("click",()=>dialog.showModal());
   root.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
   if(currentView==="incidents"){const records=await getAll("incidents");$("#incident-search")?.addEventListener("input",e=>{const q=e.target.value.toLowerCase();const matches=records.filter(x=>[x.title,x.reference,x.location,x.type].join(" ").toLowerCase().includes(q));$("#incident-results").innerHTML=matches.length?matches.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(incidentRow).join(""):empty(t("noRecords",lang),"");});}
-  bindOperations(root,{t,lang,toast,refresh:render});\n  bindEquipment(root,{t,lang,toast,refresh:render});\n  root.querySelectorAll("[data-incident-status]").forEach(select=>select.addEventListener("change",async()=>{\n    const incidents=await getAll("incidents");const incident=incidents.find(item=>item.id===select.dataset.incidentStatus);\n    if(!incident||incident.status===select.value)return;\n    const previous=incident.status;incident.status=select.value;incident.updatedAt=new Date().toISOString();\n    incident.commandLog=[...(incident.commandLog||[]),{id:crypto.randomUUID(),event:"status.changed",from:previous,to:incident.status,at:incident.updatedAt}];\n    await put("incidents",incident);await audit("incident.status.changed",{reference:incident.reference,from:previous,to:incident.status});\n    toast(t("incidentStatusUpdated",lang));await render();\n  }));
+  bindOperations(root,{t,lang,toast,refresh:render});
+  bindEquipment(root,{t,lang,toast,refresh:render});
+  root.onchange=async event=>{
+    const select=event.target.closest("[data-incident-status]");
+    if(!select)return;
+    const incidents=await getAll("incidents");
+    const incident=incidents.find(item=>item.id===select.dataset.incidentStatus);
+    if(!incident||incident.status===select.value)return;
+    const previous=incident.status;
+    incident.status=select.value;
+    incident.updatedAt=new Date().toISOString();
+    incident.commandLog=[...(incident.commandLog||[]),{id:crypto.randomUUID(),event:"status.changed",from:previous,to:incident.status,at:incident.updatedAt}];
+    await put("incidents",incident);
+    await audit("incident.status.changed",{reference:incident.reference,from:previous,to:incident.status});
+    toast(t("incidentStatusUpdated",lang));
+    await render();
+  };
   $("#export-backup")?.addEventListener("click",exportBackup);
  }catch(error){root.innerHTML=`<section class="panel"><h2>Unable to load this view</h2><p>${esc(error.message)}</p></section>`;console.error(error);}
 }

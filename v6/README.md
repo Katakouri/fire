@@ -19,8 +19,11 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 - Dark and light themes.
 - Dashboard, incident register, firefighter teams, SCBA control, resources, safety and reports views.
 - Incident creation with priority, incident commander and assigned team fields.
+- Incident lifecycle updates (open, contained, resolved, closed) with timestamped command-log entries and audit events.
 - Firefighter roster with team and role records.
 - SCBA wearer entry log with wearer, cylinder identifier, recorded starting pressure, entry time, planned check-in time and explicit exit recording.
+- Equipment register with conservative unverified-by-default status.
+- Inspection records with inspector, inspection type, result, notes and history; a recorded pass marks an item available, while a fail marks it for maintenance.
 - Local IndexedDB persistence and audit events.
 - Portable JSON backup export.
 - Installable PWA manifest and service-worker application-shell caching.
@@ -29,6 +32,10 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 ## Safety and data limitations
 
 The SCBA board is a record-keeping and accountability aid only. It does not calculate safe working duration, remaining air, or evacuation time; it does not replace the designated BA Entry Control Officer, BA control board, radio communications, PAR/MAYDAY procedures, emergency plans, manufacturer instructions, or organizational rules. Pressure values are recorded as entered and are not interpreted as safe/unsafe.
+
+Equipment inspection outcomes are entered by the user and are not independent certification. The application does not enforce an organization's inspection checklist, frequencies or competency requirements.
+
+The incident lifecycle is a local record and does not replace formal incident command, dispatch, communications, accountability, or handover procedures.
 
 The roster and incident assignments are local records, not live personnel tracking or dispatch integration. No multi-device synchronization, central authentication, production deployment, or Android APK is included in this foundation milestone. Existing V5 data is not modified or migrated automatically.
 

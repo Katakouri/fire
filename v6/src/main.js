@@ -14,6 +14,7 @@ function applyLanguage(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   $("#lang-toggle").textContent=lang==="ar"?"EN":"عربي";
   document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key,lang);});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder,lang);});
   $("#page-name").textContent=t(currentView,lang);
   render();
 }
@@ -23,7 +24,7 @@ function setView(view){currentView=view;document.querySelectorAll(".nav-item").f
 function heading(kicker,title,sub,action=""){return `<div class="page-heading"><div><div class="eyebrow">${t(kicker,lang)}</div><h1>${t(title,lang)}</h1><p>${t(sub,lang)}</p></div>${action}</div>`;}
 function metric(label,value,note,icon){return `<article class="metric-card"><div class="metric-top"><span>${t(label,lang)}</span><span class="metric-icon">${icon}</span></div><div class="metric-value">${value}</div><div class="metric-note">${t(note,lang)}</div></article>`;}
 function empty(title,sub){return `<div class="empty-state"><b>${title}</b>${sub}</div>`;}
-function incidentRow(item){return `<div class="incident-row"><span class="incident-stripe ${item.priority==="high"?"high":item.priority==="low"?"low":""}"></span><div><strong>${esc(item.title)}</strong><small>${esc(item.reference)} · ${esc(item.location||"—")} · ${fmtDate(item.createdAt)}</small></div><span class="status-pill ${item.status==="closed"?"closed":""}">${t(item.status,lang)}</span></div>`;}
+function incidentRow(item){const team=item.assignedTeam? t("team"+item.assignedTeam[0].toUpperCase()+item.assignedTeam.slice(1),lang):"—";return `<div class="incident-row"><span class="incident-stripe ${item.priority==="high"?"high":item.priority==="low"?"low":""}"></span><div><strong>${esc(item.title)}</strong><small>${esc(item.reference)} · ${esc(item.location||"—")} · ${esc(item.commander||"—")} · ${team} · ${fmtDate(item.createdAt)}</small></div><span class="status-pill ${item.status==="closed"?"closed":""}">${t(item.status,lang)}</span></div>`;}
 async function dashboard(){
   const [incidents,equipment,crew]=await Promise.all([getAll("incidents"),getAll("equipment"),getAll("crews")]);
   const active=incidents.filter(x=>!["closed","resolved"].includes(x.status));

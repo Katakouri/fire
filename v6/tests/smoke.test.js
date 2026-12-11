@@ -26,7 +26,7 @@ test("offline database uses a versioned V6 namespace and new stores", async () =
 
 test("PWA shell precaches all local application modules", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  for (const asset of ["./index.html","./styles.css","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js"]) {
+  for (const asset of ["./index.html","./styles.css","./src/main.js","./src/i18n.js","./src/db.js","./src/operations.js","./src/equipment.js"]) {
     assert.ok(sw.includes(asset), "Missing offline asset " + asset);
   }
 });
@@ -50,5 +50,30 @@ test("Arabic and English dictionaries include team and BA safety labels", () => 
   for (const key of ["crews","baBoard","ba","addFirefighter","wearer","cylinderId","safetyCaution","markExit","rescueTech"]) {
     assert.ok(messages.ar[key], "Arabic missing " + key);
     assert.ok(messages.en[key], "English missing " + key);
+  }
+});
+
+test("equipment inspection module is included in offline application cache", async () => {
+  const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  const equipment = await readFile(new URL("../src/equipment.js", import.meta.url), "utf8");
+  assert.ok(sw.includes("./src/equipment.js"));
+  assert.match(equipment, /renderEquipment/);
+  assert.match(equipment, /bindEquipment/);
+  assert.match(equipment, /equipment\.inspection\.recorded/);
+  assert.match(equipment, /status=data\.result==="pass"\?"available":"maintenance"/);
+});
+
+test("incident lifecycle writes command history and audit records", async () => {
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(main, /data-incident-status/);
+  assert.match(main, /commandLog=\[\.\.\./);
+  assert.match(main, /incident\.status\.changed/);
+  for (const status of ["open","contained","resolved","closed"]) assert.ok(main.includes('"'+status+'"'));
+});
+
+test("equipment and incident command labels are translated in both languages", () => {
+  for (const key of ["addEquipment","equipmentName","addInspection","inspector","inspectionResult","inspectionSaved","equipmentCaution","incidentStatusUpdated","updateStatus","routine","postUse","defect"]) {
+    assert.ok(messages.en[key], "English missing " + key);
+    assert.ok(messages.ar[key], "Arabic missing " + key);
   }
 });

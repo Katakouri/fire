@@ -21,3 +21,19 @@ jobs:
         run: node scripts/test-v6-map.cjs
       - name: Verify shift synchronization
         run: cmp app/js/shifts.js chrome-app/app/js/shifts.js
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Serve and test both application versions
+        run: |
+          python3 -m http.server 8765 > /tmp/v6-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/app/index.html >/dev/null && break; sleep 1; done
+          node scripts/test-v6-browser.cjs

@@ -567,7 +567,8 @@
     const musterPoints = getMusterState();
     const totalExpected = musterPoints.reduce((s, m) => s + (Number(m.expected) || 0), 0);
     const totalAccounted = musterPoints.reduce((s, m) => s + (Number(m.accounted) || 0), 0);
-    const musterPct = totalExpected ? Math.round((totalAccounted / totalExpected) * 100) : 100;
+    const musterPct = totalExpected ? Math.round((totalAccounted / totalExpected) * 100) : 0;
+    const missingByPoint = musterPoints.reduce((sum, m) => sum + Math.max(0, (Number(m.expected) || 0) - (Number(m.accounted) || 0)), 0);
     const impList = getImpairmentList();
 
     /* Build 8-Day Continental Rotation Table (Days 1..8) */
@@ -589,6 +590,7 @@
     }).join('');
 
     host.innerHTML =
+      '<section class="card"><h3>' + (isAr ? 'متابعة التجمع' : 'Muster accountability') + '</h3><p>' + (isAr ? 'العجز المسجل حسب نقاط التجمع: ' : 'Recorded shortfall across muster points: ') + missingByPoint + '</p><p class="muted sm">' + (isAr ? 'قد تتضمن السجلات بيانات تدريبية؛ تحقق ميدانياً من جميع الأفراد.' : 'Records may include training defaults; verify all personnel independently in the field.') + '</p></section>' +
       /* 1. Active Shift Hero Banner & Live 12-Hour Auto-Registration Countdown */
       '<section class="card" style="border:2px solid ' + activeCol + ';background:linear-gradient(155deg,var(--card),var(--navy))">' +
         '<div class="row between wrap" style="gap:12px">' +
@@ -714,7 +716,7 @@
           '<div class="row between wrap">' +
             '<div><h3>' + esc(t('sh_muster_title')) + '</h3><p class="muted sm">' + esc(t('sh_muster_sub')) + '</p></div>' +
             '<div class="row wrap">' +
-              '<span class="bd ' + (totalAccounted >= totalExpected ? 'bd-ok' : 'bd-crit') + '" style="font-size:13px">' + totalAccounted + ' / ' + totalExpected + ' (' + musterPct + '%)</span>' +
+              '<span class="bd ' + (totalExpected > 0 && missingByPoint === 0 ? 'bd-ok' : 'bd-crit') + '" style="font-size:13px">' + totalAccounted + ' / ' + totalExpected + ' (' + musterPct + '%)</span>' +
               '<button type="button" class="btn sm pri" id="shMusterAllBtn">' + esc(t('sh_muster_all_btn')) + '</button>' +
             '</div>' +
           '</div>' +

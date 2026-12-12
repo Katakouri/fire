@@ -1741,6 +1741,12 @@
     const activeRows = rows.filter((x) => x.inside);
     const exitedRows = rows.filter((x) => !x.inside);
     const anyAlarm = activeRows.some((x) => x.warn.length);
+    // Prioritize recorded distress and warnings without changing operational thresholds.
+    const priorityRows = activeRows.slice().sort((a,b) =>
+      Number(Boolean(b.r.mayday))-Number(Boolean(a.r.mayday)) ||
+      Number(Boolean(b.warn.length))-Number(Boolean(a.warn.length)));
+    const distressCount = activeRows.filter(x => x.r.mayday).length;
+    const warningCount = activeRows.filter(x => x.warn.length).length;
     if (anyAlarm) playWhistleAlarm();
 
     const curTab = ['live', 'scan', 'settings'].includes(A.S.sub_ba) ? A.S.sub_ba : 'live';
@@ -1804,12 +1810,17 @@
     /* Tab 1: Live Monitor */
     const liveHtml =
       '<div class="scba-stack">' +
+        '<section class="card"><h3>' + esc(ar ? 'ملخص متابعة أجهزة التنفس' : 'SCBA accountability overview') + '</h3><div class="row wrap">' +
+        '<span class="bd bd-info">' + esc(ar ? 'داخل المنطقة: ' : 'Inside: ') + activeRows.length + '</span> ' +
+        '<span class="bd bd-crit">MAYDAY: ' + distressCount + '</span> ' +
+        '<span class="bd bd-warn">' + esc(ar ? 'تحذيرات: ' : 'Warnings: ') + warningCount + '</span> ' +
+        '<span class="bd bd-info">' + esc(ar ? 'خروج مسجل: ' : 'Recorded exits: ') + exitedRows.length + '</span></div><p class="muted">' + esc(ar ? 'سجلات محلية وليست قياسات مباشرة أو بديلاً عن إجراءات السلامة المعتمدة' : 'Local records, not live telemetry or a substitute for approved safety procedures') + '</p></section>' +
         '<div class="scba-live-bar">' +
           '<button type="button" class="btn scba-btn scba-btn-pri" data-sub="ba:scan">' + ico('plus') + esc(ar ? 'تسجيل دخول / مسح باركود' : 'Check-In / Scan') + '</button>' +
           '<button type="button" class="btn scba-btn scba-btn-sec" data-act="bamapall">' + ico('map') + esc(t('ba_see_all_map')) + '</button>' +
         '</div>' +
         (activeRows.length
-          ? '<div class="scba-cards-grid">' + activeRows.map(renderWearerCard).join('') + '</div>'
+          ? '<div class="scba-cards-grid">' + priorityRows.map(renderWearerCard).join('') + '</div>'
           : '<div class="card empty scba-empty">' + ico('ba', 'big') + '<p>' + esc(ar ? 'لا يوجد أفراد داخل منطقة الخطر حالياً' : 'No active SCBA wearers inside the hazard zone') + '</p>' +
               '<button type="button" class="btn scba-btn scba-btn-pri" data-sub="ba:scan">' + ico('plus') + esc(ar ? 'بدء تسجيل دخول جديد' : 'Start Check-In') + '</button></div>') +
         (exitedRows.length

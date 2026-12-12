@@ -10,7 +10,7 @@ const demo=[
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function seedDemoMap(){
   const current=await getAll("mapFeatures");
-  if(current.length)return current;
+  if(current.some(record=>record.demo))return current;
   const createdAt=new Date().toISOString();
   const records=demo.map(([label,type,x,y,orientation])=>({id:crypto.randomUUID(),label,type,x,y,orientation,createdAt,demo:true}));
   for(const record of records)await put("mapFeatures",record);

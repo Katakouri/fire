@@ -902,6 +902,10 @@
     const impList = eqs.filter((e) => effStatus(e) !== 'available').map((e) => e.eqId + ' ' + e.name + ' (' + t('e_eqStatus_' + effStatus(e)) + ')')
       .concat((c.actions || []).filter((a) => a.status !== 'done').map((a) => a.title));
     const activeBa = baRows().filter((b) => b.inside);
+    const v6Critical = ns.filter(x => x.lvl === 'crit').length;
+    const v6BaWarnings = activeBa.filter(b => b.warn && b.warn.length).length;
+    const v6Overdue = eqs.filter(e => e.nextInsp && e.nextInsp <= td).length;
+    const v6Unavailable = eqs.filter(e => effStatus(e) !== 'available').length;
     const pumpEq = eqs.filter((e) => e.category === 'pump');
     const closedRoads = A.getMapStateSnapshot ? (A.getMapStateSnapshot().closedRoads || []) : [];
     const impairedHyds = A.getMapStateSnapshot ? (A.getMapStateSnapshot().impairedHydrants || []) : [];
@@ -961,6 +965,12 @@
       card('k-info', 'ba', t('n_ba'), activeBa.length, '', 'ba') +
       card('k-info', 'map', isAr() ? 'طرق مغلقة مسجلة' : 'Recorded road closures', closedRoads.length, '', 'map') +
       card('k-info', 'eq', isAr() ? 'هيدرنتات معطلة مسجلة' : 'Recorded hydrant impairments', impairedHyds.length, '', 'map') +
+      '</div></section>' +
+      '<section class="card"><h3>' + esc(isAr() ? 'أولويات المتابعة' : 'Priority review') + '</h3><p class="muted">' + esc(isAr() ? 'حسب السجلات المحلية؛ لا يمثل تأكيداً للسلامة الميدانية' : 'Based on local records; not a field safety clearance') + '</p><div class="kpis">' +
+      card(v6Critical ? 'k-crit' : 'k-mute', 'bell', isAr() ? 'تنبيهات حرجة' : 'Critical alerts', v6Critical, '', 'dashboard') +
+      card(v6BaWarnings ? 'k-warn' : 'k-mute', 'ba', isAr() ? 'تحذيرات أجهزة التنفس' : 'SCBA warnings', v6BaWarnings, '', 'ba') +
+      card(v6Overdue ? 'k-warn' : 'k-mute', 'eq', isAr() ? 'فحوص مستحقة أو متأخرة' : 'Due or overdue inspections', v6Overdue, '', 'equipment') +
+      card(v6Unavailable ? 'k-warn' : 'k-mute', 'eq', isAr() ? 'معدات غير متاحة' : 'Unavailable equipment', v6Unavailable, '', 'equipment') +
       '</div></section>' +
       wbHtml +
       (!total ? '<div class="card info-card"><h3>' + esc(t('empty_title')) + '</h3><p>' + esc(t('empty_text')) + '</p><div class="row"><button class="btn pri" data-act="demo">' + esc(t('load_demo')) + '</button><a class="btn" href="#/settings">' + esc(t('n_settings')) + '</a></div></div>' : '') +

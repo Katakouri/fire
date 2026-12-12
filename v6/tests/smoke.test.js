@@ -208,6 +208,25 @@ test("facility map provides offline pan, zoom, marker placement and layer contro
   for (const control of ["map-zoom-in","map-zoom-out","map-place-mode","data-map-layer","pointermove","facility.map.feature.moved"]) {
     assert.ok(source.includes(control), "Missing map capability " + control);
   }
-  assert.match(sw, /frmcc-v6-shell-11/);
+  assert.match(sw, /frmcc-v6-shell-12/);
   assert.ok(sw.includes("./src/facility-map.js"));
+});
+
+
+test("facility map seeds a clearly fictional gas plant demonstration layout", async () => {
+  const source = await readFile(new URL("../src/facility-map.js", import.meta.url), "utf8");
+  for (const feature of ["Fire & Rescue Station","Gas Process Train A","Compressor Station A","Storage Tank T-101","Firewater Tank A","Fire Pump House","Foam Store & Skid","Hydrant H-01","ESD Station E-01","Muster Point A","Truck Loading Area"]) {
+    assert.ok(source.includes(feature), "Missing demo feature " + feature);
+  }
+  assert.match(source, /demo:true/);
+  assert.match(source, /Fictional gas facility layout for presentation only/);
+  assert.match(source, /SCHEMATIC · NOT TO SCALE/);
+});
+
+test("gas facility demo map includes Arabic and English labels for all facility categories", () => {
+  for (const language of ["ar","en"]) {
+    for (const key of ["fireStation","process","compressor","control","power","generator","firewater","foam","monitor","ambulance","parking","checkpoint","pipeRack","demoLayout","demoMapNotice"]) {
+      assert.ok(messages[language][key], language + " missing " + key);
+    }
+  }
 });

@@ -920,10 +920,8 @@
             '<div class="wb-box"><h4>💧 ' + esc(t('wb_pumps')) + '</h4>' +
               '<ul class="alist">' +
                 (pumpEq.length ? pumpEq.map((p) => '<li>' + effStatusBadge(p) + ' <b>' + esc(p.eqId + ' · ' + p.name) + '</b> <small class="muted">' + esc(p.location || '') + '</small></li>').join('') :
-                '<li><span class="bd bd-ok"><i>✓</i>ONLINE</span> ' + esc(t('wb_p1')) + '</li>' +
-                '<li><span class="bd bd-info"><i>●</i>AUTO</span> ' + esc(t('wb_p2')) + '</li>' +
-                '<li><span class="bd bd-info"><i>●</i>AUTO</span> ' + esc(t('wb_p3')) + '</li>') +
-                '<li><span class="bd bd-ok"><i>✓</i>98%</span> ' + esc(t('wb_tank')) + '</li>' +
+                '<li class="muted">' + esc(isAr() ? 'لا توجد سجلات مضخات' : 'No pump records') + '</li>') +
+                '<li class="muted">' + esc(isAr() ? 'مستوى الخزان: غير متاح' : 'Tank level: unavailable') + '</li>' +
               '</ul></div>' +
             '<div class="wb-box"><h4>🚨 ' + esc(t('wb_inc_title')) + ' (' + active.length + ')</h4>' +
               (active.length
@@ -958,6 +956,12 @@
       '<button class="btn" data-act="supbrief">' + esc(t('sup_brief_btn')) + '</button>' +
       (!isNativeApk() ? '<a class="btn" href="https://github.com/Katakouri/fire-apk/raw/main/Fire_Rescue_Command_Center_V5.apk" download="Fire_Rescue_Command_Center_V5.apk" target="_blank" rel="noopener noreferrer">' + ico('dl') + esc(isAr() ? 'تطبيق الأندرويد (APK)' : 'Android APK') + '</a>' : '') +
       (!demoCount ? '<button class="btn" data-act="demo">' + esc(t('load_demo')) + '</button>' : '') + '</div></section>' +
+      '<section class="card"><h3>' + esc(isAr() ? 'مركز العمليات V6' : 'V6 Operations Hub') + '</h3><p class="muted">' + esc(isAr() ? 'مؤشرات من السجلات المحلية وليست قياسات مباشرة' : 'Indicators from local records, not live telemetry') + '</p><div class="kpis">' +
+      card('k-info', 'inc', t('n_incidents'), active.length, '', 'incidents') +
+      card('k-info', 'ba', t('n_ba'), activeBa.length, '', 'ba') +
+      card('k-info', 'map', isAr() ? 'طرق مغلقة مسجلة' : 'Recorded road closures', closedRoads.length, '', 'map') +
+      card('k-info', 'eq', isAr() ? 'هيدرنتات معطلة مسجلة' : 'Recorded hydrant impairments', impairedHyds.length, '', 'map') +
+      '</div></section>' +
       wbHtml +
       (!total ? '<div class="card info-card"><h3>' + esc(t('empty_title')) + '</h3><p>' + esc(t('empty_text')) + '</p><div class="row"><button class="btn pri" data-act="demo">' + esc(t('load_demo')) + '</button><a class="btn" href="#/settings">' + esc(t('n_settings')) + '</a></div></div>' : '') +
       (demoCount ? '<div class="bn warn">' + esc(t('demo_banner', { n: demoCount })) + ' <button class="btn sm" data-act="rmdemo">' + esc(t('remove_demo')) + '</button></div>' : '') +

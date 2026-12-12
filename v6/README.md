@@ -34,7 +34,7 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 - SCBA wearer entry log with wearer, cylinder identifier, recorded starting pressure, entry time, planned check-in time and explicit exit recording.
 - Rescue activity log linked to local incidents, with team, lead, work area, notes, status and timestamped status history.
 - Incident resource assignment register for personnel, vehicles, equipment and support, with quantity, assigned-to field and status history.
-- Offline facility schematic workspace where authorized users can add labeled buildings, tanks, hydrants, ESDs, muster points, gates and roads on a coordinate grid. The map starts empty and is explicitly user-defined.
+- Interactive offline facility schematic with a fictional gas-plant demonstration layout: internal fire station and appliance bay, ambulance bay, gas process trains, compressor stations, separator and dehydration areas, storage and loading areas, control room, power and utility buildings, generators, workshops, warehouses, firewater tanks and pumps, foam equipment, hydrants, fixed monitors, ESD points, muster areas, security gates, roads and pipe-rack corridors. Users can pan, zoom, toggle layers, move markers and add or remove assets.
 - Equipment register with conservative unverified-by-default status.
 - Inspection records with inspector, inspection type, result, notes and history; a recorded pass marks an item available, while a fail marks it for maintenance.
 - Local IndexedDB persistence and audit events.
@@ -47,7 +47,7 @@ Open `http://localhost:8080` in a modern browser. The application shell and loca
 
 The SCBA board is a record-keeping and accountability aid only. It does not calculate safe working duration, remaining air, or evacuation time; it does not replace the designated BA Entry Control Officer, BA control board, radio communications, PAR/MAYDAY procedures, emergency plans, manufacturer instructions, or organizational rules. Pressure values are recorded as entered and are not interpreted as safe/unsafe.
 
-The facility map is an empty user-authored schematic, not a survey, geospatial navigation aid, or approved site emergency plan. Populate and verify it against current approved drawings before any operational use.
+The facility map initially displays a clearly labeled fictional gas-facility demonstration layout for presentation and concept review only. It is schematic and not to scale; all locations, assets and routes are illustrative, not a survey, real facility drawing, geospatial navigation aid, or approved site emergency plan. Replace and verify every feature against current approved facility drawings before any operational use.
 
 Equipment inspection outcomes are entered by the user and are not independent certification. The application does not enforce an organization's inspection checklist, frequencies or competency requirements.
 

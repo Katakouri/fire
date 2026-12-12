@@ -902,6 +902,10 @@
     const impList = eqs.filter((e) => effStatus(e) !== 'available').map((e) => e.eqId + ' ' + e.name + ' (' + t('e_eqStatus_' + effStatus(e)) + ')')
       .concat((c.actions || []).filter((a) => a.status !== 'done').map((a) => a.title));
     const activeBa = baRows().filter((b) => b.inside);
+    const v6Critical = ns.filter(x => x.lvl === 'crit').length;
+    const v6BaWarnings = activeBa.filter(b => b.warn && b.warn.length).length;
+    const v6Overdue = eqs.filter(e => e.nextInsp && e.nextInsp <= td).length;
+    const v6Unavailable = eqs.filter(e => effStatus(e) !== 'available').length;
     const pumpEq = eqs.filter((e) => e.category === 'pump');
     const closedRoads = A.getMapStateSnapshot ? (A.getMapStateSnapshot().closedRoads || []) : [];
     const impairedHyds = A.getMapStateSnapshot ? (A.getMapStateSnapshot().impairedHydrants || []) : [];
@@ -958,6 +962,12 @@
       '<button class="btn" data-act="supbrief">' + esc(t('sup_brief_btn')) + '</button>' +
       (!isNativeApk() ? '<a class="btn" href="https://github.com/Katakouri/fire-apk/raw/main/Fire_Rescue_Command_Center_V5.apk" download="Fire_Rescue_Command_Center_V5.apk" target="_blank" rel="noopener noreferrer">' + ico('dl') + esc(isAr() ? 'تطبيق الأندرويد (APK)' : 'Android APK') + '</a>' : '') +
       (!demoCount ? '<button class="btn" data-act="demo">' + esc(t('load_demo')) + '</button>' : '') + '</div></section>' +
+      '<section class="card"><h3>' + esc(isAr() ? 'أولويات المتابعة' : 'Priority review') + '</h3><p class="muted">' + esc(isAr() ? 'حسب السجلات المحلية؛ لا يمثل تأكيداً للسلامة الميدانية' : 'Based on local records; not a field safety clearance') + '</p><div class="kpis">' +
+      card(v6Critical ? 'k-crit' : 'k-mute', 'bell', isAr() ? 'تنبيهات حرجة' : 'Critical alerts', v6Critical, '', 'dashboard') +
+      card(v6BaWarnings ? 'k-warn' : 'k-mute', 'ba', isAr() ? 'تحذيرات أجهزة التنفس' : 'SCBA warnings', v6BaWarnings, '', 'ba') +
+      card(v6Overdue ? 'k-warn' : 'k-mute', 'eq', isAr() ? 'فحوص مستحقة أو متأخرة' : 'Due or overdue inspections', v6Overdue, '', 'equipment') +
+      card(v6Unavailable ? 'k-warn' : 'k-mute', 'eq', isAr() ? 'معدات غير متاحة' : 'Unavailable equipment', v6Unavailable, '', 'equipment') +
+      '</div></section>' +
       wbHtml +
       (!total ? '<div class="card info-card"><h3>' + esc(t('empty_title')) + '</h3><p>' + esc(t('empty_text')) + '</p><div class="row"><button class="btn pri" data-act="demo">' + esc(t('load_demo')) + '</button><a class="btn" href="#/settings">' + esc(t('n_settings')) + '</a></div></div>' : '') +
       (demoCount ? '<div class="bn warn">' + esc(t('demo_banner', { n: demoCount })) + ' <button class="btn sm" data-act="rmdemo">' + esc(t('remove_demo')) + '</button></div>' : '') +

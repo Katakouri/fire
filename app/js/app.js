@@ -902,6 +902,10 @@
     const impList = eqs.filter((e) => effStatus(e) !== 'available').map((e) => e.eqId + ' ' + e.name + ' (' + t('e_eqStatus_' + effStatus(e)) + ')')
       .concat((c.actions || []).filter((a) => a.status !== 'done').map((a) => a.title));
     const activeBa = baRows().filter((b) => b.inside);
+    const v6Critical = ns.filter(x => x.lvl === 'crit').length;
+    const v6BaWarnings = activeBa.filter(b => b.warn && b.warn.length).length;
+    const v6Overdue = eqs.filter(e => e.nextInsp && e.nextInsp <= td).length;
+    const v6Unavailable = eqs.filter(e => effStatus(e) !== 'available').length;
     const pumpEq = eqs.filter((e) => e.category === 'pump');
     const closedRoads = A.getMapStateSnapshot ? (A.getMapStateSnapshot().closedRoads || []) : [];
     const impairedHyds = A.getMapStateSnapshot ? (A.getMapStateSnapshot().impairedHydrants || []) : [];
@@ -920,10 +924,8 @@
             '<div class="wb-box"><h4>💧 ' + esc(t('wb_pumps')) + '</h4>' +
               '<ul class="alist">' +
                 (pumpEq.length ? pumpEq.map((p) => '<li>' + effStatusBadge(p) + ' <b>' + esc(p.eqId + ' · ' + p.name) + '</b> <small class="muted">' + esc(p.location || '') + '</small></li>').join('') :
-                '<li><span class="bd bd-ok"><i>✓</i>ONLINE</span> ' + esc(t('wb_p1')) + '</li>' +
-                '<li><span class="bd bd-info"><i>●</i>AUTO</span> ' + esc(t('wb_p2')) + '</li>' +
-                '<li><span class="bd bd-info"><i>●</i>AUTO</span> ' + esc(t('wb_p3')) + '</li>') +
-                '<li><span class="bd bd-ok"><i>✓</i>98%</span> ' + esc(t('wb_tank')) + '</li>' +
+                '<li class="muted">' + esc(isAr() ? 'لا توجد سجلات مضخات' : 'No pump records') + '</li>') +
+                '<li class="muted">' + esc(isAr() ? 'مستوى الخزان: غير متاح' : 'Tank level: unavailable') + '</li>' +
               '</ul></div>' +
             '<div class="wb-box"><h4>🚨 ' + esc(t('wb_inc_title')) + ' (' + active.length + ')</h4>' +
               (active.length
@@ -958,6 +960,18 @@
       '<button class="btn" data-act="supbrief">' + esc(t('sup_brief_btn')) + '</button>' +
       (!isNativeApk() ? '<a class="btn" href="https://github.com/Katakouri/fire-apk/raw/main/Fire_Rescue_Command_Center_V5.apk" download="Fire_Rescue_Command_Center_V5.apk" target="_blank" rel="noopener noreferrer">' + ico('dl') + esc(isAr() ? 'تطبيق الأندرويد (APK)' : 'Android APK') + '</a>' : '') +
       (!demoCount ? '<button class="btn" data-act="demo">' + esc(t('load_demo')) + '</button>' : '') + '</div></section>' +
+      '<section class="card"><h3>' + esc(isAr() ? 'مركز العمليات V6' : 'V6 Operations Hub') + '</h3><p class="muted">' + esc(isAr() ? 'مؤشرات من السجلات المحلية وليست قياسات مباشرة' : 'Indicators from local records, not live telemetry') + '</p><div class="kpis">' +
+      card('k-info', 'inc', t('n_incidents'), active.length, '', 'incidents') +
+      card('k-info', 'ba', t('n_ba'), activeBa.length, '', 'ba') +
+      card('k-info', 'map', isAr() ? 'طرق مغلقة مسجلة' : 'Recorded road closures', closedRoads.length, '', 'map') +
+      card('k-info', 'eq', isAr() ? 'هيدرنتات معطلة مسجلة' : 'Recorded hydrant impairments', impairedHyds.length, '', 'map') +
+      '</div></section>' +
+      '<section class="card"><h3>' + esc(isAr() ? 'أولويات المتابعة' : 'Priority review') + '</h3><p class="muted">' + esc(isAr() ? 'حسب السجلات المحلية؛ لا يمثل تأكيداً للسلامة الميدانية' : 'Based on local records; not a field safety clearance') + '</p><div class="kpis">' +
+      card(v6Critical ? 'k-crit' : 'k-mute', 'bell', isAr() ? 'تنبيهات حرجة' : 'Critical alerts', v6Critical, '', 'dashboard') +
+      card(v6BaWarnings ? 'k-warn' : 'k-mute', 'ba', isAr() ? 'تحذيرات أجهزة التنفس' : 'SCBA warnings', v6BaWarnings, '', 'ba') +
+      card(v6Overdue ? 'k-warn' : 'k-mute', 'eq', isAr() ? 'فحوص مستحقة أو متأخرة' : 'Due or overdue inspections', v6Overdue, '', 'equipment') +
+      card(v6Unavailable ? 'k-warn' : 'k-mute', 'eq', isAr() ? 'معدات غير متاحة' : 'Unavailable equipment', v6Unavailable, '', 'equipment') +
+      '</div></section>' +
       wbHtml +
       (!total ? '<div class="card info-card"><h3>' + esc(t('empty_title')) + '</h3><p>' + esc(t('empty_text')) + '</p><div class="row"><button class="btn pri" data-act="demo">' + esc(t('load_demo')) + '</button><a class="btn" href="#/settings">' + esc(t('n_settings')) + '</a></div></div>' : '') +
       (demoCount ? '<div class="bn warn">' + esc(t('demo_banner', { n: demoCount })) + ' <button class="btn sm" data-act="rmdemo">' + esc(t('remove_demo')) + '</button></div>' : '') +
@@ -987,6 +1001,18 @@
   A.views.incidents = async (host) => {
     if (A.S.openInc) return incDetail(host, A.S.openInc);
     await incList(host);
+    const active = (A.cache.incidents || []).filter(i => i.status !== 'closed');
+    const ar = document.documentElement.lang === 'ar';
+    const critical = active.filter(i => i.severity === 'critical').length;
+    const unassigned = active.filter(i => !(i.assignedEq || []).length).length;
+    const panel = document.createElement('section');
+    panel.className = 'card';
+    panel.innerHTML = '<h3>' + (ar ? 'ملخص قيادة الحوادث' : 'Incident command overview') + '</h3><p>' +
+      (ar ? 'الحوادث المفتوحة: ' : 'Open incidents: ') + active.length + ' · ' +
+      (ar ? 'حرجة: ' : 'Critical: ') + critical + ' · ' +
+      (ar ? 'بدون معدات مسجلة: ' : 'No recorded equipment assignment: ') + unassigned +
+      '</p><p class="muted sm">' + (ar ? 'مؤشرات السجلات المحلية وليست تأكيداً للجاهزية الميدانية.' : 'Local record indicators, not confirmation of field readiness.') + '</p>';
+    host.prepend(panel);
   };
   async function incDetail(host, id) {
     const i = rec('incidents', id); if (!i) { A.S.openInc = null; return incList(host); }
@@ -1297,7 +1323,15 @@
     if (curSub === 'inventory') {
       const eqs = A.cache.equipment || [], st = A.S.f_equipment = A.S.f_equipment || { q: '', status: '', cat: '' };
       const counts = countBy(eqs, (e) => effStatus(e));
+      const due = eqs.filter(e => e.nextInsp && e.nextInsp <= today());
+      const unknown = eqs.filter(e => !e.nextInsp);
       const head = tabsHtml +
+        '<section class="card"><h3>' + esc(isAr() ? 'متابعة الفحوص والصيانة' : 'Inspection and maintenance review') + '</h3><div class="row wrap">' +
+        '<span class="bd bd-info">' + esc(isAr() ? 'إجمالي السجلات: ' : 'Total records: ') + eqs.length + '</span> ' +
+        '<span class="bd bd-warn">' + esc(isAr() ? 'فحص مستحق أو متأخر: ' : 'Due or overdue: ') + due.length + '</span> ' +
+        '<span class="bd bd-info">' + esc(isAr() ? 'بدون موعد فحص: ' : 'No inspection date: ') + unknown.length + '</span></div>' +
+        (due.length ? '<ul class="alist">' + due.slice().sort((a,b) => String(a.nextInsp).localeCompare(String(b.nextInsp))).slice(0,10).map(e => '<li>' + esc(e.eqId + ' · ' + e.name) + ' — ' + esc(e.nextInsp) + '</li>').join('') + '</ul>' : '') +
+        '<p class="muted">' + esc(isAr() ? 'عدم وجود موعد لا يعني أن المعدة مفحوصة أو جاهزة' : 'A missing date does not establish inspection or readiness') + '</p><a class="btn sm" href="#/dashboard">' + esc(t('n_dashboard')) + '</a></section>' +
         '<div class="chips">' + ENUM.eqStatus.map((s) => '<button class="chip2 tn-b-' + TONE.eqStatus[s] + '" data-chipst="' + s + '" aria-pressed="' + (st.status === s) + '"><i aria-hidden="true">' + GLYPH[TONE.eqStatus[s]] + '</i>' + esc(t('e_eqStatus_' + s)) + ' <b>' + (counts[s] || 0) + '</b></button>').join('') + '</div><p class="muted sm">' + esc(t('eq_honest')) + '</p>';
       await eqList(host, { head });
     } else if (curSub === 'nfpa') {
@@ -1727,6 +1761,12 @@
     const activeRows = rows.filter((x) => x.inside);
     const exitedRows = rows.filter((x) => !x.inside);
     const anyAlarm = activeRows.some((x) => x.warn.length);
+    // Prioritize recorded distress and warnings without changing operational thresholds.
+    const priorityRows = activeRows.slice().sort((a,b) =>
+      Number(Boolean(b.r.mayday))-Number(Boolean(a.r.mayday)) ||
+      Number(Boolean(b.warn.length))-Number(Boolean(a.warn.length)));
+    const distressCount = activeRows.filter(x => x.r.mayday).length;
+    const warningCount = activeRows.filter(x => x.warn.length).length;
     if (anyAlarm) playWhistleAlarm();
 
     const curTab = ['live', 'scan', 'settings'].includes(A.S.sub_ba) ? A.S.sub_ba : 'live';
@@ -1790,12 +1830,17 @@
     /* Tab 1: Live Monitor */
     const liveHtml =
       '<div class="scba-stack">' +
+        '<section class="card"><h3>' + esc(ar ? 'ملخص متابعة أجهزة التنفس' : 'SCBA accountability overview') + '</h3><div class="row wrap">' +
+        '<span class="bd bd-info">' + esc(ar ? 'داخل المنطقة: ' : 'Inside: ') + activeRows.length + '</span> ' +
+        '<span class="bd bd-crit">MAYDAY: ' + distressCount + '</span> ' +
+        '<span class="bd bd-warn">' + esc(ar ? 'تحذيرات: ' : 'Warnings: ') + warningCount + '</span> ' +
+        '<span class="bd bd-info">' + esc(ar ? 'خروج مسجل: ' : 'Recorded exits: ') + exitedRows.length + '</span></div><p class="muted">' + esc(ar ? 'سجلات محلية وليست قياسات مباشرة أو بديلاً عن إجراءات السلامة المعتمدة' : 'Local records, not live telemetry or a substitute for approved safety procedures') + '</p></section>' +
         '<div class="scba-live-bar">' +
           '<button type="button" class="btn scba-btn scba-btn-pri" data-sub="ba:scan">' + ico('plus') + esc(ar ? 'تسجيل دخول / مسح باركود' : 'Check-In / Scan') + '</button>' +
           '<button type="button" class="btn scba-btn scba-btn-sec" data-act="bamapall">' + ico('map') + esc(t('ba_see_all_map')) + '</button>' +
         '</div>' +
         (activeRows.length
-          ? '<div class="scba-cards-grid">' + activeRows.map(renderWearerCard).join('') + '</div>'
+          ? '<div class="scba-cards-grid">' + priorityRows.map(renderWearerCard).join('') + '</div>'
           : '<div class="card empty scba-empty">' + ico('ba', 'big') + '<p>' + esc(ar ? 'لا يوجد أفراد داخل منطقة الخطر حالياً' : 'No active SCBA wearers inside the hazard zone') + '</p>' +
               '<button type="button" class="btn scba-btn scba-btn-pri" data-sub="ba:scan">' + ico('plus') + esc(ar ? 'بدء تسجيل دخول جديد' : 'Start Check-In') + '</button></div>') +
         (exitedRows.length

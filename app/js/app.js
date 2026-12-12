@@ -1311,7 +1311,15 @@
     if (curSub === 'inventory') {
       const eqs = A.cache.equipment || [], st = A.S.f_equipment = A.S.f_equipment || { q: '', status: '', cat: '' };
       const counts = countBy(eqs, (e) => effStatus(e));
+      const due = eqs.filter(e => e.nextInsp && e.nextInsp <= today());
+      const unknown = eqs.filter(e => !e.nextInsp);
       const head = tabsHtml +
+        '<section class="card"><h3>' + esc(isAr() ? 'متابعة الفحوص والصيانة' : 'Inspection and maintenance review') + '</h3><div class="row wrap">' +
+        '<span class="bd bd-info">' + esc(isAr() ? 'إجمالي السجلات: ' : 'Total records: ') + eqs.length + '</span> ' +
+        '<span class="bd bd-warn">' + esc(isAr() ? 'فحص مستحق أو متأخر: ' : 'Due or overdue: ') + due.length + '</span> ' +
+        '<span class="bd bd-info">' + esc(isAr() ? 'بدون موعد فحص: ' : 'No inspection date: ') + unknown.length + '</span></div>' +
+        (due.length ? '<ul class="alist">' + due.slice().sort((a,b) => String(a.nextInsp).localeCompare(String(b.nextInsp))).slice(0,10).map(e => '<li>' + esc(e.eqId + ' · ' + e.name) + ' — ' + esc(e.nextInsp) + '</li>').join('') + '</ul>' : '') +
+        '<p class="muted">' + esc(isAr() ? 'عدم وجود موعد لا يعني أن المعدة مفحوصة أو جاهزة' : 'A missing date does not establish inspection or readiness') + '</p><a class="btn sm" href="#/dashboard">' + esc(t('n_dashboard')) + '</a></section>' +
         '<div class="chips">' + ENUM.eqStatus.map((s) => '<button class="chip2 tn-b-' + TONE.eqStatus[s] + '" data-chipst="' + s + '" aria-pressed="' + (st.status === s) + '"><i aria-hidden="true">' + GLYPH[TONE.eqStatus[s]] + '</i>' + esc(t('e_eqStatus_' + s)) + ' <b>' + (counts[s] || 0) + '</b></button>').join('') + '</div><p class="muted sm">' + esc(t('eq_honest')) + '</p>';
       await eqList(host, { head });
     } else if (curSub === 'nfpa') {

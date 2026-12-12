@@ -1001,6 +1001,18 @@
   A.views.incidents = async (host) => {
     if (A.S.openInc) return incDetail(host, A.S.openInc);
     await incList(host);
+    const active = (A.cache.incidents || []).filter(i => i.status !== 'closed');
+    const ar = document.documentElement.lang === 'ar';
+    const critical = active.filter(i => i.severity === 'critical').length;
+    const unassigned = active.filter(i => !(i.assignedEq || []).length).length;
+    const panel = document.createElement('section');
+    panel.className = 'card';
+    panel.innerHTML = '<h3>' + (ar ? 'ملخص قيادة الحوادث' : 'Incident command overview') + '</h3><p>' +
+      (ar ? 'الحوادث المفتوحة: ' : 'Open incidents: ') + active.length + ' · ' +
+      (ar ? 'حرجة: ' : 'Critical: ') + critical + ' · ' +
+      (ar ? 'بدون معدات مسجلة: ' : 'No recorded equipment assignment: ') + unassigned +
+      '</p><p class="muted sm">' + (ar ? 'مؤشرات السجلات المحلية وليست تأكيداً للجاهزية الميدانية.' : 'Local record indicators, not confirmation of field readiness.') + '</p>';
+    host.prepend(panel);
   };
   async function incDetail(host, id) {
     const i = rec('incidents', id); if (!i) { A.S.openInc = null; return incList(host); }

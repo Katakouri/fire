@@ -1,5 +1,5 @@
 /* Only cache the static shell. Other app installations may share this origin. */
-const VERSION = 'frmcc-v7.6.1';
+const VERSION = 'frmcc-v7.6.2';
 const PREFIX = 'frmcc-shell:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const CORE = [

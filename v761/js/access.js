@@ -93,7 +93,7 @@ function banner(title,body){
  document.documentElement.lang=A.S.lang;
  document.body.className='locked635';
  document.body.innerHTML='<main class="gate635"><div class="entry634"><aside aria-hidden="true"><div class="art634 poster634"></div></aside><section>'+
-  '<header>' + (A.studio638?.brand||'FIRE &amp; RESCUE') + '<button type="button" class="btn sm" id="lang635">'+L('EN','العربية')+'</button></header>'+
+  '<header>' + (A.studio638?.brand||'ERT PRO') + '<button type="button" class="btn sm" id="lang635">'+L('EN','العربية')+'</button></header>'+
   '<h1>'+title+'</h1>'+body+'</section></div></main>';
  document.getElementById('lang635').onclick=()=>{
    if(document.querySelector('[aria-busy=true]'))return;
@@ -225,7 +225,7 @@ function tile(to,icon,heading,detail=''){
 function adminDesk(host){
  if(!admin())return;
  const enabled=ids.filter(id=>!cfg.accounts[id].disabled).length;
- host.innerHTML='<section class="role634 system635"><div class="systemHead635"><div><small dir="ltr">FIRE &amp; RESCUE · V'+esc(A.VERSION)+'</small><h2>'+names().admin+'</h2><p>'+L('إدارة الوصول وبيانات المحطة','Access control and station data')+'</p></div>'+
+ host.innerHTML='<section class="role634 system635"><div class="systemHead635"><div><small dir="ltr">ERT PRO · V'+esc(A.VERSION)+'</small><h2>'+names().admin+'</h2><p>'+L('إدارة الوصول وبيانات المحطة','Access control and station data')+'</p></div>'+
  '<div><strong>'+enabled+' / '+ids.length+'</strong><small>'+L('أدوار مفعّلة','Enabled roles')+'</small></div><div><strong>'+cfg.minutes+' '+L('د','min')+'</strong><small>'+L('قفل الخمول','Idle lock')+'</small></div></div>'+
  '<div class="grid635">'+tile('access','set',label('access'),L('إدارة الدخول والقفل التلقائي','Manage access and automatic lock'))+
  tile('personnel','people',label('personnel'),L('الرقم الوظيفي وتكليف الآلية','Employee IDs and vehicle assignments'))+
@@ -313,7 +313,7 @@ function writable(perm){
 function top(route){
  if(!active())return;
  const main=route==='dashboard';
- const html='<div class="head635">'+(main?'<span class="brand635">'+ico('dash')+'<b dir="ltr">FIRE &amp; RESCUE</b></span>':
+ const html='<div class="head635">'+(main?'<span class="brand635">'+ico('dash')+'<b dir="ltr">ERT PRO</b></span>':
   '<a class="btn" href="#/dashboard">'+ico('dash')+L('لوحتي','My desk')+'</a>')+
   '<div class="page635">'+esc(main?names()[session.role]:label(route))+'</div>'+
   '<button type="button" class="btn" data-lang="'+L('en','ar')+'">'+L('EN','عربي')+'</button>'+

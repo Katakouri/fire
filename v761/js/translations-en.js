@@ -1,9 +1,9 @@
-/* Fire Rescue Mobile Command Center - English Translation Dictionary */
+/* ERT PRO - English Translation Dictionary */
 window.I18N = window.I18N || {};
 window.I18N.en = {
   /* App & Branding */
-  app_name: "Fire Rescue Mobile Command Center",
-  app_short: "FIRE RESCUE COMMAND",
+  app_name: "ERT PRO",
+  app_short: "ERT PRO",
   app_sub: "Industrial Emergency & Readiness Platform",
   skip: "Skip to main content",
   nav: "Main Navigation",
@@ -884,7 +884,7 @@ window.I18N.en = {
   /* Interactive Demo Guide & Presenter Playbook */
   demo_guide_btn: "📖 Demo Guide",
   demo_guide_title: "📖 Interactive Platform Demo Guide & Presenter Playbook (7-Minute Walkthrough)",
-  demo_guide_sub: "Follow these 7 structured steps to demonstrate or train on every core capability of Fire Rescue Mobile Command Center — or click \"▶ Run Step Now\" on any card to execute it automatically.",
+  demo_guide_sub: "Follow these 7 structured steps to demonstrate or train on every core capability of ERT PRO — or click \"▶ Run Step Now\" on any card to execute it automatically.",
   demo_run_step: "▶ Run Step Now",
   demo_print_guide: "🖨️ Print Demo Playbook",
   map_hud_show: "🛠 Show Map Toolbar",

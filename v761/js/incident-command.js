@@ -170,7 +170,7 @@ function board(i,externalAlert=false){
 function report(i){
  const c=team(i);
  const block=(title,lines)=>'<h2>'+esc(title)+'</h2>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('');
- return '<!doctype html><html dir="'+L('rtl','ltr')+'"><meta charset="utf-8"><style>@page{size:A4;margin:14mm}#frmccPrintSheet .frmcc-print-body{font:10pt/1.35 Arial;color:#142639;margin:0}#frmccPrintSheet h1{font-size:17pt;border-bottom:3px solid #08796f;padding-bottom:5px;margin:0 0 9px}#frmccPrintSheet h2{font-size:12pt;margin:10px 0 4px;border-bottom:1px solid #ccd7df;break-after:avoid}#frmccPrintSheet p{white-space:pre-wrap;margin:3px 0;font:10pt/1.35 Arial;break-inside:avoid;overflow-wrap:anywhere}</style><body><h1>FIRE & RESCUE · '+esc(i.no)+'</h1>'+
+ return '<!doctype html><html dir="'+L('rtl','ltr')+'"><meta charset="utf-8"><style>@page{size:A4;margin:14mm}#frmccPrintSheet .frmcc-print-body{font:10pt/1.35 Arial;color:#142639;margin:0}#frmccPrintSheet h1{font-size:17pt;border-bottom:3px solid #08796f;padding-bottom:5px;margin:0 0 9px}#frmccPrintSheet h2{font-size:12pt;margin:10px 0 4px;border-bottom:1px solid #ccd7df;break-after:avoid}#frmccPrintSheet p{white-space:pre-wrap;margin:3px 0;font:10pt/1.35 Arial;break-inside:avoid;overflow-wrap:anywhere}</style><body><h1>ERT PRO · '+esc(i.no)+'</h1>'+
  block(L('ملخص الحادث','Incident summary'),[time(i.datetime)+' · '+i.location+' · '+status(i.status),t('e_incType_'+i.type)+' · '+t('e_severity_'+i.severity),i.reportedBy||'',i.desc||'',t('ics_ic')+' · '+(i.icsOrg?.ic||'—')])+
  block(L('المركبات والطواقم','Vehicles and crew'),c.units.map(unitText))+
  block('BA',c.ba.map(b=>{const r=active(i)?liveBA(b):b;return baText(r)+' · '+baLabel(r)}))+

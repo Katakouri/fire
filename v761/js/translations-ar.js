@@ -1,9 +1,9 @@
-/* Fire Rescue Mobile Command Center V6 - Arabic Translation Dictionary (العربية) */
+/* ERT PRO V6 - Arabic Translation Dictionary (العربية) */
 window.I18N = window.I18N || {};
 window.I18N.ar = {
   /* App & Branding */
-  app_name: "مركز القيادة المتنقل للإطفاء والإنقاذ",
-  app_short: "قيادة الإطفاء والإنقاذ",
+  app_name: "ERT PRO",
+  app_short: "ERT PRO",
   app_sub: "منصة الطوارئ الصناعية والجاهزية التشغيلية",
   skip: "تخطّي إلى المحتوى الرئيسي",
   nav: "التنقل الرئيسي",

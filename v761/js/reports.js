@@ -230,7 +230,7 @@
     return '\ufeff' + sections.map((s) => [q(s.title)].concat([s.cols.map(q).join(',')], s.rows.map((r) => r.map(q).join(','))).join('\r\n')).join('\r\n\r\n');
   }
   function printHtml(html, title) {
-    if (A.printHtml) return A.printHtml(html, title || 'Fire Rescue Report');
+    if (A.printHtml) return A.printHtml(html, title || 'ERT PRO Report');
     try { window.print(); } catch (e) { A.toast(t('print_fail'), 'bad'); }
   }
 

@@ -4,7 +4,7 @@
 const A=window.APP,{esc,ico}=A;
 const L=(ar,en)=>A.S.lang==='ar'?ar:en;
 const view=A.plan616;
-const brand='<div dir="ltr" class="logo638"><svg viewBox="0 0 40 46" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" d="M20 2 37 9Q39 31 20 43Q1 31 3 9Z"/><path fill="currentColor" d="M19 8Q20 14 14 20T17 34Q14 29 20 24Q26 30 23 34Q33 29 26 16L24 21Q24 14 19 8"/></svg><b>FIRE &amp; RESCUE</b></div>';
+const brand='<div dir="ltr" class="logo638"><svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#e4eaf2"><path transform="rotate(0 128 128)" d="M62 19Q108 -3 147 8Q172 16 196 11L169 62Q128 38 87 62Z"/><path transform="rotate(90 128 128)" d="M62 19Q108 -3 147 8Q172 16 196 11L169 62Q128 38 87 62Z"/><path transform="rotate(180 128 128)" d="M62 19Q108 -3 147 8Q172 16 196 11L169 62Q128 38 87 62Z"/><path transform="rotate(270 128 128)" d="M62 19Q108 -3 147 8Q172 16 196 11L169 62Q128 38 87 62Z"/></g><path fill="#f51b32" d="M127 67C151 83 158 100 157 119Q165 113 167 101C192 143 175 176 139 185C156 163 143 146 133 127C126 150 101 153 116 185C80 175 66 148 86 113Q86 126 95 132C93 106 137 95 127 67Z"/></svg><b>ERT <span style="color:#ff5362">PRO</span></b></div>';
 const paths={
   commander:'M2 14h20M4 14a8 8 0 0 1 16 0M10 9V4h4v5M6 14v2a6 6 0 0 0 12 0v-2',
   people:'M16 21v-3a5 5 0 0 0-10 0v3M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M17 5a3 3 0 0 1 0 6M18 14q4 0 4 6M5 5a3 3 0 0 0 0 6M4 14q-3 0-3 6',

@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Fire Rescue Mobile Command Center",
-  "short_name": "Fire Rescue",
+  "name": "ERT PRO",
+  "short_name": "ERT PRO",
   "description": "Bilingual fire and rescue training, readiness, facility maps and simulation with offline support.",
   "start_url": "./index.html",
   "scope": "./",

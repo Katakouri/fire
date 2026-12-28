@@ -8,7 +8,7 @@ const people=Array.from({length:9},(_,i)=>({
 }));
 let exampleShift=false;
 function loadExample(){
- if(role!==0||history06.length!==0||exampleShift)return false;
+ if(role!==0||history06.some(e=>e.key!=='tactical')||exampleShift)return false;
  exampleShift=true;
  people.forEach((p,i)=>{
    p.attendance=true;
@@ -22,7 +22,7 @@ function loadExample(){
  return true;
 }
 function sampleButton(){
- return typeof linkedSession==='undefined'&&role===0&&!history06.length?btn('exampleShift',t('تحميل مثال بحضور وفحوص افتراضية','Load sample attendance and checks'),true):'';
+ return typeof linkedSession==='undefined'&&role===0&&history06.every(e=>e.key==='tactical')?btn('exampleShift',t('تحميل مثال بحضور وفحوص افتراضية','Load sample attendance and checks'),true):'';
 }
 let gearUnit=0,driverUnit=0,personIndex=0,transfer=null;
 const busy=u=>attached(u)||rows.some(r=>r&&!r.out&&r.unit===u)||(u===0?!!(journey||arrived):!free06(u-1));

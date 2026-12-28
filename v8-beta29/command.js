@@ -3,6 +3,7 @@
 const calls=[],history06=[];
 const units=['FE-02 / B','FE-03 / C'];
 const labels06={
+ tactical:['علامة قيادة','Command mark'],resource:['موارد التمرين','Exercise resources'],extension:['امتداد افتراضي','Simulated spread'],meter:['قراءة تدريبية','Exercise reading'],
  fieldMode:['اختيار سيناريو التمرين','Scenario selected'],fieldDuty:['تكليف وحدة','Unit task assigned'],
  supplyLost:['انقطاع الإمداد التدريبي','Simulated supply loss'],supplyBack:['عودة الإمداد التدريبي','Simulated supply restored'],
  reflash:['عودة الاشتعال في التمرين','Simulated reignition'],
@@ -32,7 +33,7 @@ function log06(key,detail,actor=role){
  const event={key,detail,actor:actor===null?'SIM':roles()[actor][0],at:Date.now()};
  if(key==='sent'||key==='resumed'){
    const site=Number(/TK-0([1-8])/.exec(detail)?.[1]),r=route(site);
-   if(field&&detail.startsWith('FE-01 / A')&&field.site<8&&field.route){
+   if(field&&detail.startsWith('FE-01 / A')&&field.route){
      event.track={site:field.site+1,path:field.route.path.map(p=>Drill.xy(p).map(Math.round).join(','))};
    }else if(r)event.track={site,path:r.path.slice()};
  }
@@ -41,6 +42,9 @@ function log06(key,detail,actor=role){
    if(row)event.due=row.due;
  }
  if(key==='publishHaz'&&hazard.scenario)event.haz={...hazard.scenario};
+ if(field?.ops&&typeof linkedSession==='undefined'){
+   event.frame={site:field.site,phase:attack.phase,wind,marks:ops.marks.slice(),points:field.units.map((u,i)=>[fleet[u].id,fieldPoint(performance.now(),i)]),crew:arrived?recordCrew():[],supply:resourceSummary()};
+ }
  history06.push(event);
 }
 const active06=c=>!['closed','cancelled'].includes(c.state);

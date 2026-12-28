@@ -54,7 +54,7 @@ function hazEdit(key,value){
  const s={...(hazDraft?.scenario||hazard.scenario||newHaz()),[key]:key==='wind'?value:Number(value)};
  if(key!=='sketch')s.sketch=0;
  if(!validHaz(s))return;
- hazDraft={base:hazDraft?.base??hazard.rev,scenario:s};
+ leakNotes=null;hazDraft={base:hazDraft?.base??hazard.rev,scenario:s};
  if(key==='site')hazFull=false;
  render();$('hz-'+key)?.focus();
 }
@@ -74,7 +74,7 @@ function hazClick(a){
  return true;
 }
 // Diagram sizes are selected by the exercise author, never inferred from a UN number.
-function hazGraphic(s,full=hazFull){
+function hazGraphic(s,full=hazFull,extra=''){
  const {x,y,id}=sites[s.site],r=[0,36,60,90][s.sketch];
  const angle=(hazBearings.indexOf(s.wind)-1)*45+90;
  const view=full?'0 0 1536 864':[x-340,y-225,680,450].join(' ');
@@ -86,7 +86,7 @@ function hazGraphic(s,full=hazFull){
  return `<svg class="hazMap" role="img" direction="ltr" aria-label="${t('رسم تدريبي غير معاير','Uncalibrated exercise diagram')} · ${id}" viewBox="${view}">
  <image href="facility-lite.webp" width="1536" height="864" preserveAspectRatio="none" opacity=".64"/>
  <g transform="translate(${x} ${y})">${zones}${arrow}<circle r="12" stroke="white" stroke-width="4" fill="#ca2148"/>
- <text y="-19">${id}</text></g></svg>`;
+ <text y="-19">${id}</text></g>${extra}</svg>`;
 }
 function hazPanel(){
  const draft=hazWrite()?hazDraft:null;
@@ -105,8 +105,8 @@ function hazPanel(){
  <p class="notice" role="status">${status}</p>
  ${draft||hazard.scenario?`<h3>${loc.id} · ${hazardName(s.mat)}</h3>
  <div class="heading"><span>${t('الريح','Wind')} · <bdi>${direction}</bdi></span>${btn('hazFull',hazFull?t('تكبير الموقع','Focus site'):t('كامل المنشأة','Full facility'))}</div>
- <div class="hazFrame">${hazGraphic(s)}<b>${t('رسم افتراضي • غير معاير','Illustration • Not to scale')}</b></div>
- <p>${sizes[s.size]} · ${periods[s.period]} · ${sketches[s.sketch]}</p>
+ <div class="hazFrame">${hazGraphic(s,hazFull,leakOverlay(s))}<b>${t('رسم افتراضي • غير معاير','Illustration • Not to scale')}</b></div>
+ ${leakTools(s)}<p>${sizes[s.size]} · ${periods[s.period]} · ${sketches[s.sketch]}</p>
  ${s.sketch?`<div class="zoneKey"><span>${t('ساخنة · تلوث محتمل','Hot · Potential contamination')}</span><span>${t('دافئة · انتقال وإزالة التلوث','Warm · Transition and decontamination')}</span><span>${t('باردة · دعم','Cold · Support')}</span></div>`:''}
  <p>${t('السهم يوضح اتجاه هبوب الريح فقط. الحلقات مناطق عمل مرسومة يدوياً ولا تتنبأ بالانتشار أو تحدد مكاناً آمناً.','The arrow shows wind flow only. Manually selected work zones do not predict dispersion or establish safety.')}</p>${hazRef(s.mat)}`:''}
  <p>${t('تمرين مستقل عن الحريق ومسارات الآليات. لا توجد مسافات عزل محسوبة أو قياسات ميدانية.','Separate from fire and vehicle routes. No isolation distances or field readings.')}</p></section>
@@ -121,5 +121,50 @@ function hazPanel(){
  <p>${ready?t('اختر حجم الرسم بنفسك. تغيير أي معطى يمسح الحلقات للمراجعة.','Choose a diagram size. Changing an input clears the rings for review.'):t('لا يظهر خيار رسم المناطق حتى تحديد المادة والريح وحجم التسرب والفترة.','Identify the substance, wind, size and period to enable the diagram.')}</p>
  <div class="line">${btn('publishHaz',t('مشاركة التمرين','Share drill'),true,!draft||!!stale)}${btn('reloadHaz',t('استرجاع المشترك','Reload shared'),false,!draft)}
  ${hazard.scenario?btn('endHaz',t('إنهاء التمرين','End drill'),false,!!stale):''}</div>`:t('للمشاهدة فقط. يشارك القائد أو المدرب السيناريو.','Read only. The commander or instructor shares the scenario.')}
- <h3>${t('سجل التسرب','Leak drill log')}</h3><ol class="timeline">${history06.filter(e=>['publishHaz','endHaz'].includes(e.key)).reverse().map(e=>'<li><small>'+time(e.at)+' · '+e.actor+'</small><div>'+label06(e.key)+'</div><bdi dir="ltr">'+e.detail+'</bdi></li>').join('')}</ol></section>`;
+ <h3>${t('سجل التسرب','Leak drill log')}</h3><ol class="timeline">${history06.filter(e=>(['publishHaz','endHaz','meter'].includes(e.key)||e.key==='tactical'&&e.haz)).reverse().map(e=>'<li><small>'+time(e.at)+' · '+e.actor+'</small><div>'+label06(e.key)+'</div><bdi dir="ltr">'+e.detail+'</bdi></li>').join('')}</ol></section>`;
+}
+
+// Local tabletop annotations, independent of shared exercise geometry.
+let leakNotes=null;
+const leakID=s=>JSON.stringify([hazard.rev,s.site,s.mat,s.wind,s.period,s.size,s.sketch]);
+function leakOverlay(s){
+ if(!leakNotes||leakNotes.key!==leakID(s)||typeof linkedSession!=='undefined')return '';
+ const {r,l,marks}=leakNotes,site=sites[s.site],angle=(hazBearings.indexOf(s.wind)-1)*45+90;
+ return (r?'<g transform="translate('+site.x+' '+site.y+') rotate('+angle+')"><circle r="'+r+'" stroke="white" stroke-width="3" fill="none" stroke-dasharray="6 4"/><rect x="0" y="'+(-l/2)+'" width="'+l+'" height="'+l+'" fill="#e4c6ff30" stroke="#e4c6ff" stroke-width="3" stroke-dasharray="12 8"/></g>':'')+drawMarks(marks);
+}
+function leakTools(s){
+ if(!hazWrite()||typeof linkedSession!=='undefined'||!s.sketch)return '';
+ return '<div class="opsBox"><strong>'+t('مخطط المدرب · بكسل فقط','Instructor sketch · pixels only')+'</strong><p>'+t('الدائرة للعزل والمستطيل للحماية في اتجاه الريح. أدخل أبعاداً افتراضية للرسم فقط. ليست مسافات ERG.','Circle for isolation and downwind rectangle for protection. Enter fictional drawing dimensions only. These are not ERG distances.')+'</p>'+
+ '<div class="opGrid"><label>'+t('نصف القطر','Radius')+'<input id="leakR" type="number" min="1" max="300" required></label><label>'+t('الامتداد','Extent')+'<input id="leakL" type="number" min="1" max="600" required></label>'+btn('leakApply',t('رسم','Sketch'))+'</div>'+
+ '<label>'+t('اختر ثم اضغط على الرسم','Choose then tap diagram')+'<select id="leakPin"><option value="">—</option><option>DECON</option><option>EMS</option><option>ICP</option><option>EXIT</option></select></label>'+
+ '<div class="opGrid"><label>'+t('قراءة محاكاة','Simulated reading')+'<input id="leakValue" type="number" min="0" max="1000000" step="any" required></label><select id="leakUnit" aria-label="'+t('الوحدة','Unit')+'"><option>ppm</option><option>% LEL</option><option>% vol</option></select>'+btn('leakSave',t('تسجيل','Record'))+btn('leakClear',t('مسح الرسم','Clear sketch'))+'</div></div>';
+}
+function leakInput(e){
+ if(tab!==14||!hazWrite()||typeof linkedSession!=='undefined')return false;
+ const s=hazDraft?.scenario||hazard.scenario;
+ if(!s?.sketch)return false;
+ const action=e.target.closest?.('button')?.dataset.action;
+ const svg=e.target.closest?.('.hazMap');
+ if(!['leakApply','leakSave','leakClear'].includes(action)&&!(svg&&$('leakPin')?.value))return false;
+ if(!leakNotes||leakNotes.key!==leakID(s))leakNotes={key:leakID(s),r:0,l:0,marks:[]};
+ const h=leakNotes;
+ let info=sites[s.site].id+' · UN '+hazBook[s.mat][0]+' · '+s.wind+' · SIM · ';
+ if(svg){
+   const key=$('leakPin').value;
+   if(!['DECON','EMS','ICP','EXIT'].includes(key))return true;
+   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+   const x=Math.round(pt.x),y=Math.round(pt.y);
+   if(x<0||x>1536||y<0||y>864)return true;
+   h.marks.push({x,y,key});info+=key+' '+x+','+y;
+ }else if(action==='leakApply'){
+   if(!$('leakR').reportValidity()||!$('leakL').reportValidity())return true;
+   h.r=+$('leakR').value;h.l=+$('leakL').value;info+='R '+h.r+' px · L '+h.l+' px';
+ }else if(action==='leakClear'){leakNotes=null;info+='CLEAR';}
+ else{
+   if(!$('leakValue').reportValidity())return true;
+   info+=Number($('leakValue').value)+' '+['ppm','% LEL','% vol'][$('leakUnit').selectedIndex];
+ }
+ log06(action==='leakSave'?'meter':'tactical',info);
+ const event=history06.at(-1);event.haz={...s};event.diagram=leakOverlay(s);
+ render();return true;
 }

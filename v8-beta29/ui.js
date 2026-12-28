@@ -40,6 +40,7 @@ const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-m
 const primary06=()=>'FE-01 / A · '+(field?incidentSite().id:'TK-0'+tank);
 function resetTrip(scenarioChange=false){
  if(field){
+   if(field.ops)log06("resource",resourceSummary());
    const missingIDs=arrived?membersOnScene().filter(i=>!field.par.has(i)).map(i=>people[i].id):[];
    log06('fieldEnd',incidentSite().id+' · '+elapsedDrill()+' · PAR '+(arrived?field.par.size+'/'+membersOnScene().length:'—')+(missingIDs.length?' · ? '+missingIDs.join(' / '):'')+(field.rescue!==null?' · RIT OPEN '+fleet[field.rescue].id:'')+(field.supplyLost?' · SUPPLY LOST':'')+(field.distress?' · MAYDAY OPEN '+people[field.distress.person].id:''));
  }
@@ -50,7 +51,7 @@ function resetTrip(scenarioChange=false){
  assignments=[false,false];attack=freshAttack();
  if(finished)attack.phase=2;
  if(frameId!==null)cancelAnimationFrame(frameId);
- frameId=null;journey=null;arrived=false;demoStart=0;field=null;
+ frameId=null;journey=null;arrived=false;demoStart=0;field=null;if(typeof ops!=="undefined"){ops.marks=[];ops.tool="";ops.first=null;}
 }
 function dispatch(){
  const r=route();
@@ -68,7 +69,6 @@ function move(now){
    log06('onsite',primary06()+(field?' · '+field.units.map(u=>fleet[u].id).join(' / '):''),null);
    arrived=true;journey=null;frameId=null;demoStart=Date.now();
    // Never replace an open BA form when a trip ends in another view.
-   if(field&&wantTwin&&typeof facilityTwin!=='undefined')facilityTwin.frameScene(false,true);
    if(typeof document!=='undefined'&&role!==null&&[0,4,5,6,7,3,8,13].includes(tab))render();
    return;
  }
@@ -87,10 +87,10 @@ function status(){
 function incidentLayer(dx,dy){
  const degrees=Math.atan2(-dy||0,-dx||0)*180/Math.PI;
  return `<g transform="translate(${incidentXY().join(' ')})" data-smoke="${-dx},${-dy}">
- ${wind==="U"?"":`<g transform="rotate(${degrees})">${[0,1,2,3,4].map(i=>`<g transform="translate(${18+i*21} ${i%2?7:-4})"><circle class="puff p${i}" r="${13+4*i}" fill="#1b2026" opacity="${.85-i*.12}"/></g>`).join('')}</g>`}
- <circle r="54" fill="url(#glow)"/>
+ ${wind==="U"||!ops.smoke?"":`<g transform="rotate(${degrees})">${[0,1,2,3,4].map(i=>`<g transform="translate(${18+i*(21+Math.min(50,field?.speed||0)*.65)} ${i%2?7:-4})"><circle class="puff p${i}" r="${13+4*i}" fill="#1b2026" opacity="${.85-i*.12}"/></g>`).join('')}</g>`}
+ <g id="fireSize" transform="scale(${field?.ops?.growth||1})"><circle r="54" fill="url(#glow)"/>
  <g class="flame"><path d="M0 28Q-32 22 -18 -17Q-11 -3 -8 -9Q1 -20 -4 -38Q18 -25 15 0L24 -10Q32 24 0 28" fill="url(#heat)" stroke="#ff702c" stroke-width="2"/>
- <path d="M0 23Q-15 20 -6 3L-2 9L5 -9Q20 16 0 23" fill="#fff5a3"/></g></g>`;
+ <path d="M0 23Q-15 20 -6 3L-2 9L5 -9Q20 16 0 23" fill="#fff5a3"/></g></g></g>`;
 }
 let assignments=[false,false], effects=false,showWater=false;
 const freshAttack=()=>({phase:0,streams:[false,false],moved:[0,0]});
@@ -148,8 +148,8 @@ function crewIcons(dx,dy){
    const line="M0 0 Q"+(a*.25+sign*16)+" "+(b*.7+15)+" "+a+" "+b;
    const endX=tx-x+sign*10,endY=ty-y+sign*7;
    const arc='M'+a+' '+b+' Q'+((a+endX)/2+sign*12)+' '+((b+endY)/2-18)+' '+endX+' '+endY;
-   return `<g data-crew="${i}">
-   ${on?`<g class="hoseLine"><path class="hose" d="${line}" fill="none" stroke="#171815" stroke-width="11"/><path d="${line}" fill="none" stroke="#ffbd46" stroke-width="7"/></g>`:''}
+   return `<g data-person="${i}" data-crew="${i}">
+   ${on?`<g class="hoseLine"><path id="hoseCurve${i}" class="hose" d="${line}" fill="none" stroke="#171815" stroke-width="11"/><path d="${line}" fill="none" stroke="#ffbd46" stroke-width="7"/></g>`:''}
    ${spraying(i)?`<g id="stream${i}"><path d="${arc}" fill="none" stroke="#0577bb" stroke-width="9"/><path class="flow" d="${arc}" fill="none" stroke="#b6f7ff" stroke-width="5" stroke-dasharray="12 5"/><circle cx="${endX}" cy="${endY}" r="12" fill="#6fdbff" opacity=".65"/></g>`:''}
    <g transform="translate(${a} ${b})"><g class="walker" data-x="${a}" data-y="${b}">
    <g class="responder" transform="scale(1.15)">
@@ -176,7 +176,7 @@ function animateCrew(){
    const duration=moved?850:1250;
    if(age>=duration)continue;
    const x=+body.dataset.x,y=+body.dataset.y;
-   const [dx,dy]=Drill.directions[wind];
+   const [dx,dy]=Drill.directions[field?.bearing||wind];
    const [tx,ty]=incidentXY(),[sx,sy]=Drill.xy(route().p);
    const advance=Math.min(48,Math.hypot(tx-sx,ty-sy)*.38);
    const shift=assignments[i]?1:-1;
@@ -191,7 +191,7 @@ function animateCrew(){
 }
 function crewPanel(){
  return '<div class="crewPanel">'+rows.slice(0,2).map((r,i)=>'<div><b dir="ltr">'+ffID(i)+(r?' · '+baID(i):' · SIM')+'</b>'+
- (assignments[i]?'<span>'+t('الخرطوم ممدود','Hose deployed')+'</span>':'')+
+ (assignments[i]?'<span>'+t('الخرطوم ممدود','Hose deployed')+' <bdi id="hoseLength'+i+'"></bdi></span>':'')+
  '<strong id="clock'+i+'"></strong><small>'+(r?(r.out?t('خروج مسجل','Exit recorded'):t('قياس يدوي ','Manual reading ')+time(r.measured)+t(' · للموعد',' · until exit')):t('عدّ تمرين افتراضي · دون قياس','Demo timer · no pressure reading'))+'</small></div>').join('')+'</div>';
 }
 function sceneVisible(){
@@ -218,10 +218,10 @@ function exerciseLayer(){
  ${showWater?[[397,310],[228,613]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle r="20" fill="#1166b9" stroke="#fff" stroke-width="3"/><text y="7">H${i+1}</text></g>`).join(''):''}
  ${supportLines(calls.filter(active06))}
  ${fleetLayer()}
- <g id="engine" transform="translate(${pos.x} ${pos.y})">
+ <g id="engine" data-unit="0" transform="translate(${pos.x} ${pos.y})">
  <g transform="translate(${arrived?Math.max(0,36-x):0} 0)"><rect x="-34" y="-16" width="68" height="32" rx="6" fill="#b72620" stroke="#ffe6cc" stroke-width="3"/>
  <text y="7" textLength="60" lengthAdjust="spacingAndGlyphs">FE-01</text></g>
- ${arrived?crewIcons(dx,dy):''}</g>
+ ${arrived&&ops.crew?crewIcons(...(Drill.directions[field?.bearing]||[dx,dy])):''}</g>
  <g transform="translate(669 70)"><circle r="39" fill="#0a192eec" stroke="#caddec" stroke-width="2"/>
  ${wind==="U"?'<text y="8">?</text>':`<path transform="rotate(${Math.atan2(-dy,-dx)*180/Math.PI})" d="M-24 0H24L8 -14M24 0L8 14" fill="none" stroke="#ffad65" stroke-width="6"/>`}</g>
  </g>`;
@@ -318,7 +318,7 @@ function panelHelp(page){
  role===0?t('سجّل الحضور ثم وزّع الأفراد. يتطلب سيناريو كل آلية سائقاً وإطفائيين.','Record attendance and assign personnel. Each exercise vehicle requires a driver and two firefighters.'):t('راجع الحضور وتوزيع الأفراد ونواقص كل آلية.','Review attendance, assignments and missing checks for each vehicle.'),
  t('طابق رقم الجهاز مع بطاقة التعريف قبل تنزيل الملصق. الرمز يعرّف الجهاز فقط.','Match the device ID before downloading a label. The barcode identifies the device only.'),
  t('ابحث بالاختصار أو رقم المادة، مثل RACE أو UN 1005. افتح النتيجة للاطلاع على المصدر.','Search for a term or material number such as RACE or UN 1005. Expand an entry for its source.'),
- t('اختر حدثاً من شريط المراجعة. يظهر العرض الثلاثي للأحداث ذات المسار المحفوظ. الحركة توضيحية.','Select a timeline event. Recorded routes offer a 3D view with illustrative movement.'),
+ t('اختر حدث إرسال من شريط المراجعة لعرض مساره المحفوظ على الخريطة. الحركة توضيحية.','Select a dispatch event to see its recorded route on the map. Motion is illustrative.'),
  t('قارن نواقص كل آلية بمهمتها الحالية. اضغط صورة القطاع لفتح الخريطة أو انتقل إلى مركز القيادة لمراجعة البلاغات.','Compare outstanding checks with each assignment. Select the sector image to open the map or review calls in the command center.'),
  t('راجع المادة والريح وحجم التسرب وفترة اليوم. الرسم للتمرين فقط ولا يُستخدم لتحديد حدود ميدانية.','Review material, wind, spill size and time of day. This exercise diagram must not be used for field boundaries.')
  ];
@@ -430,6 +430,7 @@ function trainingNow(){
  return Date.now()+(typeof linkedSession!=='undefined'?linkedSession.offset||0:0);
 }
 function tick(){
+ opsTick();
  if(field&&$('drillClock'))$('drillClock').textContent=elapsedDrill();
  alertBA();
  rows.forEach((r,i)=>{
@@ -437,11 +438,6 @@ function tick(){
  if(arrived&&(isMap())){
    const badge=$('badge'+i);
    const seconds=crewSeconds(i);
-   const twinClock=wantTwin&&$('crewTime'+i);
-   if(twinClock){
-     twinClock.textContent=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'! 00:00';
-     twinClock.closest('.crewCard').classList.toggle('expired',!seconds);
-   }
    if(badge){
      const timer=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'! 00:00';
      const distressed=field?.distress?.person===i;
@@ -491,9 +487,7 @@ function openKnowledge(){
  return '<section class="full" role="status">'+t('تحميل الدليل…','Loading guide…')+'</section>';
 }
 function render(){
- disposeTwin();
- if(role===null){wantTwin=false;twinError=false;}
- if(tab!==12||role===null){pauseReplay();replayIndex=0;review3D=false;reviewError=false;}
+ if(tab!==12||role===null){pauseReplay();replayIndex=0;}
  document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
  $('lang').textContent=t('English','العربية');
  if(typeof linkedSession!=='undefined'&&role===null)return;
@@ -519,8 +513,7 @@ function render(){
  $('tools').innerHTML=current?rail(current,titles):'';
  $('view').innerHTML=current?[facilityMap,inspection,ba,summary,checklist,checklist,facilityMap,facilityMap,commandCenter,attendanceView,equipmentBA,openKnowledge,debriefPanel,dashboard,hazPanel][tab]():lobby();
  if(current&&field?.distress)$('view').insertAdjacentHTML('afterbegin','<div class="full alarmDock">'+incidentAlert()+'</div>');
- if(current&&tab===12)mountReview();
- if(current&&isMap()){if(wantTwin)mountTwin();else{centerAtlas();animateCrew();}}
+ if(current&&isMap()){centerAtlas();animateCrew();for(const i of [0,1]){const h=$('hoseCurve'+i);if(h?.getTotalLength&&$('hoseLength'+i))$('hoseLength'+i).textContent=Math.round(h.getTotalLength())+' px';}}
  tick();
  $('foot').textContent=typeof linkedSession!=='undefined'?t('تمرين مشترك محفوظ على الخادم','Shared training saved on the server'):t('نموذج افتراضي للتدريب فقط. إعادة تحميل الصفحة تمسح التمرين.','Synthetic training only. Reloading clears the exercise.');
 }
@@ -599,6 +592,7 @@ $('theme').onclick=()=>{preference=document.documentElement.className.startsWith
 $('menu').onclick=()=>{compact=!compact;themeUI();$('menu').setAttribute('aria-expanded',String(!compact));if(isMap())centerAtlas()};
 $('lang').onclick=()=>{ar=!ar;render()};
 document.addEventListener('click',e=>{
+ if(leakInput(e)||opsClick(e))return;
  const a=e.target.closest?.('button[data-action],circle[data-action]')?.dataset.action??e.target.dataset.action;if(editClick(e,a)||!a)return;
  if(role!==null&&isMap()&&document.createElement){
    if(/^site\d+$/.test(a)&&sites[Number(a.slice(4))]){
@@ -633,7 +627,7 @@ document.addEventListener('click',e=>{
    if(siteIndex===tank-1&&!field){render();return;}
  }
  if(field&&localMap()&&/^wind[NESWU]$/.test(a)&&!journey&&!arrived&&a!=='windU'){
-   goField(field.site,a.slice(-1),[],false,field.speed,field.mode);render();return;
+   goField(field.site,a.slice(-1),[],false,field.speed,field.mode,0,field.radius);render();return;
  }
  if(isMap()&&a==='arrive'&&!journey&&!arrived&&!field){focusTanks=true;scale=1;}
  if(typeof linkedSession!=='undefined'&&remoteClick(a))return;
@@ -646,6 +640,7 @@ document.addEventListener('click',e=>{
  if(isMap())revealMapAction(a);
 });
 document.addEventListener('change',e=>{
+ if(opsChange(e.target))return;
  if(e.target.dataset?.duty!==undefined&&localMap()&&field){
    const u=Number(e.target.dataset.duty);
    setDuty(u,e.target.value);render();

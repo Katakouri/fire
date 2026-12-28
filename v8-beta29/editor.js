@@ -101,36 +101,17 @@ function spanLabel(row){
  const suffix=row.key!=='ba'?'':!row.due?t(' · دون موعد موثق',' · No recorded deadline'):history06[row.to].at>row.due?t(' · بعد الموعد',' · Past deadline'):t(' · ضمن الموعد',' · By deadline');
  return (row.id==='attack'?'FE-01':row.id)+' · '+t(...titles[row.key])+suffix;
 }
-let review3D=false,reviewError=false;
-function reviewFallback(){
- review3D=false;reviewError=true;refreshReplay();
-}
-function mountReview(){
- if(!review3D||!$('routeProgress'))return;
- const e=history06[replayIndex];
- const record={...e.track,unit:/\bFE-0[1-3]\b/.exec(e.detail)?.[0],
-   autoplay:replayTimer!==null&&!reduced()?1450/replaySpeed:0,
-   manual(){
-     pauseReplay();
-     document.querySelector('[data-action=aarPlay]').textContent=t('تشغيل','Play');
-   }};
- try{twinDispose=facilityTwin.mount(record);}
- catch(error){console.warn('Route view unavailable',error);reviewFallback();}
-}
 function replayPicture(e){
- if(e.haz&&validHaz(e.haz))return '<div class="hazFrame">'+hazGraphic(e.haz,false)+'<b>'+t('رسم تمرين محفوظ','Recorded drill diagram')+'</b></div>';
- if(!e.track)return '';
+ if(e.haz&&validHaz(e.haz))return '<div class="hazFrame">'+hazGraphic(e.haz,false,e.diagram||'')+'<b>'+t('رسم تمرين محفوظ','Recorded drill diagram')+'</b></div>';
+ if(!e.track)return e.frame?replayOps(e.frame):'';
  const {path,site}=e.track;
- if(!Array.isArray(path)||path.length<2||!path.every(p=>typeof p==='string'&&/^\d{1,4},\d{1,4}$/.test(p))||!Number.isInteger(site)||!Drill.tanks[site-1])return '';
- const controls='<div class="line">'+btn('aarFlat',t('المسار الثنائي · 2D','Route · 2D'),!review3D)+btn('aarTwin',t('المسار الثلاثي · 3D','Route · 3D'),review3D,twinLoading)+'</div>';
- if(review3D&&typeof facilityTwin!=='undefined')return controls+facilityTwin.review();
- const note=reviewError?'<p role="status">'+t('تعذر تحميل المشهد. يمكنك متابعة المسار الثنائي.','Scene unavailable. Continue in 2D.')+'</p>':'';
- const [x,y]=Drill.tanks[site-1], [sx,sy]=Drill.xy(path.at(-1));
+ if(!Array.isArray(path)||path.length<2||!path.every(p=>typeof p==='string'&&/^\d{1,4},\d{1,4}$/.test(p))||!Number.isInteger(site)||!sites[site-1])return '';
+ const {x,y,id}=sites[site-1], [sx,sy]=Drill.xy(path.at(-1));
  const motion=replayTimer!==null&&!reduced()?'<animateMotion path="M'+path.join(' L')+'" dur="'+(1.45/replaySpeed)+'s" fill="freeze"/>':'';
- return controls+note+`<svg class="replayMap" role="img" aria-label="${t('مسار محفوظ','Recorded route')}" viewBox="0 0 768 690"><image href="facility-lite.webp" width="1536" height="864" opacity=".73"/>
+ return `<svg class="replayMap" role="img" aria-label="${t('مسار محفوظ','Recorded route')}" viewBox="${site>8||path.some(p=>Drill.xy(p)[0]>768)?'0 0 1536 864':'0 0 768 690'}"><image href="facility-lite.webp" width="1536" height="864" opacity=".73"/>
  <circle cx="${x}" cy="${y}" r="42" fill="#ed482688" stroke="#ffab48" stroke-width="5"/>
  <polyline points="${path.join(' ')}" fill="none" stroke="#43ffe5" stroke-width="9"/>
- <text x="${x}" y="${y+8}">TK-0${site}</text>
+ <text x="${x}" y="${y+8}">${id}</text>
  <circle cx="${motion?0:sx}" cy="${motion?0:sy}" r="13" fill="#ffac33" stroke="#091624" stroke-width="4">${motion}</circle></svg>
  <p>${t('مسار الإرسال المسجّل · حركة توضيحية','Recorded dispatch route · Illustrative motion')} · ${Math.round(Drill.length(path))} px</p>`;
 }
@@ -141,9 +122,7 @@ function replayFrame(){
 }
 function refreshReplay(){
  if(tab!==12||!$('replayFrame')){pauseReplay();return;}
- disposeTwin();
  $('replayFrame').innerHTML=replayFrame();
- mountReview();
  $('replayRange').value=replayIndex;
  for(const [key,off] of [['Prev',!replayIndex],['Next',replayIndex>=history06.length-1]]){
    document.querySelector('[data-action=aar'+key+']').disabled=off;
@@ -154,11 +133,6 @@ function aarAction(a){
  if(tab!==12||!a.startsWith('aar'))return false;
  const playing=replayTimer!==null;
  pauseReplay();
- if(a==='aarTwin'||a==='aarFlat'){
-   review3D=a==='aarTwin';reviewError=false;
-   if(review3D)loadTwin();
-   refreshReplay();return true;
- }
  if(a==='aarPrint'){if(history06.length)refreshReplay();window.print();return true;}
  if(!history06.length)return true;
  if(a==='aarPlay'&&!playing&&history06.length>1){
@@ -177,7 +151,7 @@ function aarAction(a){
  refreshReplay();return true;
 }
 function reportRows(){
- return '<ol class="aarLog">'+history06.map((e,i)=>'<li><bdi>#'+(i+1)+' · '+aarTime(e)+'</bdi> · '+label06(e.key)+' · <bdi>'+safeText(e.actor)+'</bdi> · <bdi>'+safeText(e.detail)+'</bdi></li>').join('')+'</ol>';
+ return '<ol class="aarLog">'+history06.map((e,i)=>'<li><bdi>#'+(i+1)+' · '+aarTime(e)+'</bdi> · '+label06(e.key)+' · <bdi>'+safeText(e.actor)+'</bdi> · <bdi>'+safeText(e.detail)+'</bdi>'+(['sent','ritSend','fieldEnd','publishHaz','extension'].includes(e.key)?replayPicture(e):'')+'</li>').join('')+'</ol>';
 }
 function debriefPanel(){
  const n=history06.length,{spans,entries}=aarStats(history06);
@@ -247,7 +221,7 @@ function editClick(e,a){
  if(a.startsWith('discard-')){delete pendingEdits[a.slice(8)];render();return true;}
  if(!canEdit(role,tab,'savePin'))return false;
  if(a==='pickPin'){
-   wantTwin=false;pin=pinFields(e.target.closest('form'));picking=!picking;render();
+   pin=pinFields(e.target.closest('form'));picking=!picking;render();
    if(picking)$('atlas').scrollIntoView({block:'center'});
  }else if(a.startsWith('pin-')){
    const m=edits.markers.find(v=>v.id===Number(a.slice(4)));
@@ -256,4 +230,15 @@ function editClick(e,a){
    if(pin&&confirm(t('حذف العلامة؟','Delete marker?')))submitEdit({...pin,a});
  }else return false;
  return true;
+}
+
+// Read only event snapshots. Never reconstruct a past event from current crew state.
+function replayOps(f){
+ const site=sites[f.site];
+ if(!site)return '';
+ const point=(id,x,y,c)=>'<g transform="translate('+x+' '+y+')"><circle r="22" fill="'+c+'" stroke="white" stroke-width="4"/><text y="-27">'+safeText(id)+'</text></g>';
+ return '<svg class="replayMap snapshot" viewBox="0 0 1536 864" direction="ltr" role="img" aria-label="'+t('لقطة التمرين','Exercise snapshot')+'"><image href="facility-lite.webp" width="1536" height="864" opacity=".7"/>'+
+ point(site.id,site.x,site.y,f.phase===2?'#008a82':'#ed5825')+drawMarks(f.marks)+
+ f.points.map(([id,p])=>point(id,p.x,p.y,'#0b4364')).join('')+
+ f.crew.map(([id,x,y])=>point(id,x,y,'#2289b4')).join('')+'</svg><p dir="ltr">'+safeText(f.wind)+' · '+safeText(f.supply)+'</p>';
 }

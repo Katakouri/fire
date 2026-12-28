@@ -25,7 +25,9 @@ function log06(key,detail,actor=role){
  const event={key,detail,actor:actor===null?'SIM':roles()[actor][0],at:Date.now()};
  if(key==='sent'||key==='resumed'){
    const site=Number(/TK-0([1-8])/.exec(detail)?.[1]),r=route(site);
-   if(r)event.track={site,path:r.path.slice()};
+   if(field&&detail.startsWith('FE-01 / A')&&field.site<8&&field.route){
+     event.track={site:field.site+1,path:field.route.path.map(p=>Drill.xy(p).map(Math.round).join(','))};
+   }else if(r)event.track={site,path:r.path.slice()};
  }
  if(key==='entry'){
    const row=rows[Number(/^BA-0([1-6])/.exec(detail)?.[1])-1];
@@ -35,7 +37,7 @@ function log06(key,detail,actor=role){
  history06.push(event);
 }
 const active06=c=>!['closed','cancelled'].includes(c.state);
-const free06=u=>!calls.some(c=>c.unit===u);
+const free06=u=>!attached(u+1)&&!calls.some(c=>c.unit===u);
 const info06=c=>'#'+c.id+' · TK-0'+c.site+(c.unit===null?'':' · '+units[c.unit]);
 function record06(c,state,actor){
  c.state=state;
@@ -111,8 +113,8 @@ function commandCenter(){
  <p>${t('الريح من ','Wind from ')}${wind==='U'?t('مجهولة','Unknown'):wind} · ${blocked?label06('block')+' · FS':label06('clear')+' · FS'} ${closures.length?label06('block')+' · '+closures.join(' / '):''}</p>
  ${list.map(incidentCard).join('')}
  <div class="opsOverview">${overview06(list)}<div><h3>${t('تخصيص الوحدات','Unit assignments')}</h3>
- <div class="item">FE-01 / A · TK-0${tank}<b>${status()}${arrived?" · "+phaseName():""}</b></div>
- ${units.map((u,i)=>'<div class="item">'+u+'<b>'+(free06(i)?t('دون تكليف','Unassigned'):info06(list.find(c=>c.unit===i)))+'</b></div>').join('')}</div></div>
+ <div class="item">FE-01 / A · ${incidentSite().id}<b>${status()}${arrived?" · "+phaseName():""}</b></div>
+ ${units.map((u,i)=>'<div class="item">'+u+'<b>'+(attached(i+1)?incidentSite().id+' · '+status():free06(i)?t('دون تكليف','Unassigned'):info06(list.find(c=>c.unit===i)))+'</b></div>').join('')}</div></div>
  <p>${t('الخطوط وجهات مقترحة لفرق الدعم. الوصول والعودة بتأكيد القائد.','Support routes show intended destinations. The commander confirms arrival and return.')}</p>
  ${fleet.map((f,u)=>'<div class="unitCheck"><strong>'+f.id+'</strong>'+stateLine(u)+'</div>').join('')}
  ${role===0?'<h3>'+t('فتح بلاغ حريق تدريبي','Open training fire incident')+'</h3><div class="line">'+[1,2,3,4,5,6,7,8].map(n=>btn('call'+n,'TK-0'+n,false,list.some(c=>c.site===n))).join('')+'</div>':''}

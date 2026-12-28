@@ -38,7 +38,7 @@ const profiles={
  JT:['بلاغ الرصيف','Jetty incident','منسق الرصيف','Jetty coordinator'],
  LNG:['تنسيق السفينة والرصيف','Ship and shore coordination','منسق العمليات البحرية','Marine coordinator']
 };
-let focusTanks=true,siteIndex=1, scale=1, origin=null, card='PIP', showNames=true, showPoints=true, material=0;
+let focusTanks=false,siteIndex=1, scale=1, origin=null, card='PIP', showNames=true, showPoints=true, material=0;
 const spanPx=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y).toFixed(1);
 // The 2D map has no renderer dependency. Fetch it only after explicit selection.
 let wantTwin=false,twinLoading=false,twinError=false,twinDispose=null;
@@ -81,25 +81,27 @@ function facilityMap(){
  const marker=sites.map((v,i)=>{
    const compact=/^(E|FL)-/.test(v.id);
    if(focusTanks&&i>=8)return '';
-   if(i===tank-1)return '<circle data-action="site'+i+'" cx="'+v.x+'" cy="'+v.y+'" r="45" fill="transparent"/>';
+   if(sceneVisible()&&v===incidentSite())return '<circle data-action="site'+i+'" cx="'+v.x+'" cy="'+v.y+'" r="45" fill="transparent"/>';
    return `<g transform="translate(${v.x} ${v.y})">
-   <circle data-action="site${i}" r="${compact?15:26}" fill="${i===siteIndex?'#fc7620':'#083554'}" stroke="white" stroke-width="3"><title>${v.id} · ${t(v.a,v.b)}</title></circle>
+   <circle data-action="site${i}" r="${compact?15:i<8?34:30}" fill="${i===siteIndex?'#fc7620':'#083554'}" stroke="white" stroke-width="3"><title>${v.id} · ${t(v.a,v.b)}</title></circle>
    ${showNames&&(!compact||i===siteIndex)?'<text y="-32">'+v.id+'</text>':''}</g>`;
  }).join('');
  const line=origin===null?'':`<line x1="${origin.x}" y1="${origin.y}" x2="${s.x}" y2="${s.y}" stroke="#ffd453" stroke-width="7" stroke-dasharray="14 6"/><circle cx="${origin.x}" cy="${origin.y}" r="10" fill="#ffd453"/>`;
- return `<section class="chart"><div class="mapHead"><div class="heading"><h2>${icon("map")}${t('خريطة التمرين','Exercise map')}</h2><span>TK-0${tank} · FE-01 · ${status()}</span></div>
+ return `<section class="chart"><div class="mapHead"><div class="heading"><h2>${icon("map")}${t('خريطة التمرين','Exercise map')}</h2><span>${sceneVisible()?incidentSite().id+" · FE-01 · "+status():t("اختر موقع التمرين","Select a drill site")}</span></div>
  ${twinChoice()}</div>
  ${wantTwin?"":` <div class="line">${btn('sector',t('قطاع الخزانات','Tank area'),focusTanks)}${btn('whole',t('صورة المنشأة','Facility image'),!focusTanks)}${btn('effects',effects?t('تثبيت المؤثرات','Freeze effects'):t('تحريك المؤثرات','Animate effects'))}</div>
 
 
 `}
- <div class="shortcuts"><div class="windPlate">${wind==="U"?t("الريح مجهولة","Unknown wind"):t("الريح من ","Wind from ")+wind}</div>${['PIP','PDA','HAZMAT'].map(k=>btn('jump'+k,k)).join('')}</div>
+ <div class="shortcuts">${btn("mapMenu",s.id+" · "+t("الخيارات","Actions"))}<div class="windPlate">${wind==="U"?t("الريح مجهولة","Unknown wind"):t("الريح من ","Wind from ")+wind}</div>${['PIP','PDA','HAZMAT'].map(k=>btn('jump'+k,k)).join('')}</div>
+ ${!field&&localMap()?'<p class="launchHint">'+t('اضغط على موقع لاختيار بلاغ أو تحريك الآليات أو فتح الخطط.','Tap a site to report an incident, dispatch or view plans.')+'</p>':''}
+ ${field?'<div class="fieldStatus"><bdi>'+incidentSite().id+' · '+fieldLabels()+'</bdi> '+(journey?t('في الطريق','En route'):arrived?phaseName():t('بلاغ حريق تدريبي · اختر التحريك','Drill fire reported · choose dispatch'))+(localMap()&&!journey&&!arrived?btn('fieldLaunch',t('تحريك الآليات','Dispatch units'),true):'')+(localMap()?btn('fieldStop',t('إنهاء','End')):'')+'</div>':''}
  ${picking?'<p role="status">'+t("اضغط على الصورة لتحديد العلامة","Tap image to place marker")+'</p>':""}
  ${wantTwin?(twinLoading?'<p role="status">'+t('تحميل المشهد…','Loading scene…')+'</p>':facilityTwin.panel()):` <div class="mapFrame"><div class="viewport atlas${focusTanks?' sector':''}" id="atlas" tabindex="0">
  <div class="canvas05 scale${scale}"><img decoding="async" src="${highDetail?'facility.webp':'facility-lite.webp'}" width="1536" height="864" alt="${t('صورة المنشأة','Facility image')}">
  <svg class="${effects?'motion':'still'}" viewBox="0 0 1536 864"  direction="ltr" aria-label="${t('اختر الموقع من الصورة أو القائمة','Select site from image or list')}">
 
- ${showPoints?marker:''}${exerciseLayer()}${overlayPins()}<circle cx="${s.x}" cy="${s.y}" r="${siteIndex===tank-1?55:32}" stroke="#ffc453" stroke-width="6" fill="none" pointer-events="none"/>
+ ${showPoints?marker:''}${exerciseLayer()}${overlayPins()}<circle cx="${s.x}" cy="${s.y}" r="${s===incidentSite()?55:32}" stroke="#ffc453" stroke-width="6" fill="none" pointer-events="none"/>
  <g pointer-events="none">${line}</g></svg></div></div></div>
  <div class="line zoom">${btn('less','−',false,scale===1)}${btn('fit',scale+'×')}${btn('more','+',false,scale===4)} ${btn('water',t('مياه افتراضية','Demo water'),showWater)}${btn('points',t('المواقع','Sites'),showPoints)}${btn('names',t('الأسماء','Labels'),showNames,!showPoints)}</div>
 `}
@@ -146,7 +148,7 @@ function atlasAction(a){
  if(/^site\d+$/.test(a)&&sites[+a.slice(4)]){siteIndex=+a.slice(4);material=0;if(siteIndex>=8)focusTanks=false;}
  else if(a==='sector'||a==='whole'){
    focusTanks=a==='sector';scale=1;
-   if(focusTanks){siteIndex=tank-1;material=0;}
+   if(focusTanks){siteIndex=field&&field.site<8?field.site:tank-1;material=0;}
  }
  else if(a==='water')showWater=!showWater;
  else if(a==='more')scale=Math.min(4,scale+1);
@@ -170,4 +172,187 @@ function centerAtlas(){
  if(!el)return;
  el.scrollLeft=el.scrollWidth*s.x/(focusTanks?768:1536)-el.clientWidth/2;
  el.scrollTop=el.scrollHeight*s.y/(focusTanks?704:864)-el.clientHeight/2;
+}
+
+// Local map exercises use image coordinates and the same schematic roads as the twin.
+// A closed branch is never a candidate, even when it has a reachable endpoint.
+
+const incidentSite=()=>sites[field?field.site:tank-1];
+const incidentXY=()=>[incidentSite().x,incidentSite().y];
+const localMap=()=>typeof linkedSession==='undefined'&&tab===0&&[0,7].includes(role);
+
+function approach(i,bearing){
+ if(!sites[i]||blocked||!Object.hasOwn(Drill.directions,bearing))return null;
+ const {x,y}=sites[i],[dx,dy]=Drill.directions[bearing];
+ const edges=[],adj=new Map(),dist=new Map([[Drill.depot,0]]),prev=new Map();
+ function connect(points,eligible=true){
+   for(let j=1;j<points.length;j++){
+     const a=points[j-1],b=points[j],len=Drill.length([a,b]);
+     if(eligible)edges.push([a,b,len]);
+     for(const [p,q] of [[a,b],[b,a]]){
+       if(!adj.has(p))adj.set(p,[]);
+       adj.get(p).push([q,len]);
+     }
+   }
+ }
+ for(const [id,line] of Object.entries(Drill.roads))if(!closures.includes(id))connect(line);
+ connect([Drill.depot,Drill.gate],false);
+ connect(['398,614',Drill.gate,'822,614','1355,614','1490,614']);
+ for(const a of [822,1355])connect([a+',614',a+',38']);
+ const todo=new Set(adj.keys());
+ while(todo.size){
+   let p=null,best=Infinity;
+   for(const key of todo)if(dist.get(key)<best){best=dist.get(key);p=key;}
+   if(!p)break;
+   todo.delete(p);
+   for(const [q,len] of adj.get(p))if(best+len<(dist.get(q)??Infinity)){
+     dist.set(q,best+len);prev.set(q,p);
+   }
+ }
+ let result=null;
+ for(const [a,b,len] of edges){
+   if(!dist.has(a))continue;
+   const [ax,ay]=Drill.xy(a),[bx,by]=Drill.xy(b),u=bx-ax,v=by-ay;
+   // Clip to the 90-degree sector centred on the direction the wind comes from.
+   let lo=0,hi=1;
+   for(const sign of [-1,1]){
+     const nx=dx+sign*dy,ny=dy-sign*dx;
+     const start=(ax-x)*nx+(ay-y)*ny,delta=u*nx+v*ny;
+     if(delta>0)lo=Math.max(lo,-start/delta);
+     else if(delta<0)hi=Math.min(hi,-start/delta);
+     else if(start<0)hi=-1;
+   }
+   if(hi<lo)continue;
+   const f=Math.min(hi,Math.max(lo,((x-ax)*u+(y-ay)*v)/(len*len)));
+   const X=ax+u*f,Y=ay+v*f,d=Math.hypot(X-x,Y-y);
+   if(d<.001)continue;
+   const da=dist.get(a)+len*f,db=dist.get(b)+len*(1-f),drive=Math.min(da,db);
+   if(result&&(d>result.distance+1e-7||Math.abs(d-result.distance)<1e-7&&drive>=result.length))continue;
+   const p=Number(X.toFixed(5))+','+Number(Y.toFixed(5)),path=[];
+   for(let k=da<=db?a:b;k;k=prev.get(k))path.unshift(k);
+   if(path.at(-1)!==p)path.push(p);
+   result={p,path,distance:d,length:drive,image:true};
+ }
+ if(result)result.length=Math.round(result.length);
+ return result;
+}
+function fieldPoint(now,n=0){
+ const path=field.route.path,length=Drill.length(path);
+ const fraction=arrived?1:!journey?0:Math.min(1,Math.max(0,(now-journey.start)/field.duration));
+ const lag=Math.min(76,length/(field.units.length+1))*n*Math.min(1,(1-fraction)*4);
+ return Drill.position(path,Math.max(0,fraction*length-lag)/Drill.speed);
+}
+function fieldLabels(){
+ return field.units.map(u=>fleet[u].id+(arrived?' · '+[t('تدخل','Attack'),t('إمداد','Supply'),t('احتياط','Standby')][u]:'')).join(' / ');
+}
+function fleetLayer(){
+ if(!field)return '';
+ return field.units.slice(1).map((u,i)=>{
+   const point=fieldPoint(reduced()?0:performance.now(),i+1);
+   // Separate parked symbols only. All routes end at the exact same staging point.
+   const x=point.x,y=point.y+(arrived?(point.y<100?1:-1)*(i+1)*31:0);
+   const [ax,ay]=Drill.xy(field.route.p);
+   const relay=arrived?'<line x1="'+x+'" y1="'+y+'" x2="'+ax+'" y2="'+ay+'" stroke="#98ddff" stroke-width="3" stroke-dasharray="5 3"/>':'';
+   return relay+'<g id="convoy'+u+'" transform="translate('+x+' '+y+')"><rect x="-30" y="-13" width="60" height="26" rx="5" fill="#12527d" stroke="white" stroke-width="3"/><text y="6" textLength="52" lengthAdjust="spacingAndGlyphs">'+fleet[u].id+'</text></g>';
+ }).join('');
+}
+function goField(i,bearing,units,travel){
+ if(!localMap()||journey||arrived||!sites[i]||!Object.hasOwn(Drill.directions,bearing))return false;
+ const r=approach(i,bearing);
+ if(travel&&(!r||units[0]!==0||units.some(u=>!fleet[u]||busy(u)||missing(u).length)))return false;
+ if(field&&field.site!==i)log06('reset',primary06());
+ if(wind!==bearing){wind=bearing;log06('change',wind);updateRoutes06();}
+ if(i<8)tank=i+1;
+ siteIndex=i;material=0;scale=1;focusTanks=i<8&&(!r||r.path.every(p=>Drill.xy(p)[0]<=750));
+ showPoints=true;effects=!reduced();
+ const opening=!field||field.site!==i;
+ field={site:i,route:r,units:travel?units.slice():[],duration:Math.max(8500,(r?.length||0)/.13)};
+ if(opening)log06('open',sites[i].id+' · FIRE · '+bearing);
+ attack=freshAttack();
+ if(typeof facilityTwin!=='undefined')facilityTwin.frameScene(focusTanks);
+ if(travel)dispatch();
+ return true;
+}
+
+// A native dialog keeps focus and Escape on the map, including on touch devices.
+function mapChoices(i,event,planKey=''){
+ const site=sites[i];
+ if(!site||!isMap()||role===null||!document.createElement)return;
+ const popup=document.createElement('dialog');
+ popup.className='mapChoices';popup.setAttribute('aria-labelledby','choiceName');
+ const key=(id,label,hot=false)=>'<button type="button" data-pick="'+id+'" class="'+(hot?'active':'')+'">'+label+'</button>';
+ const editable=localMap(),locked=journey||arrived;
+ const sample=editable&&role===0&&!history06.length&&!exampleShift&&people.every(p=>p.attendance===null);
+ const canStart=editable&&!locked;
+ const unitOptions=fleet.map((f,u)=>{
+   const off=busy(u)||(!sample&&missing(u).length);
+   return '<label><input type="checkbox" value="'+u+'" '+(!off?'checked ':'')+(u===0||off?'disabled':'')+'>'+f.id+(off?' · '+t('غير متاحة','Unavailable'):'')+'</label>';
+ }).join('');
+ popup.innerHTML=`<div class="choiceTitle"><strong id="choiceName">${site.id} · ${t(site.a,site.b)}</strong>${key('close',t('إغلاق','Close'))}</div>
+ <div class="choiceTabs">${key('PIP','PIP')}${key('PDA','PDA')}${key('leak',hazWrite()?t('تسرّب','Leak'):t('التسرّب المشترك','Shared leak'))}</div>
+ <div class="choicePlan"></div>
+ <div class="choiceActions">
+ ${canStart?`<label>${t('الريح قادمة من','Wind from')}<select id="choiceWind">${['N','E','S','W','U'].map((w,j)=>'<option value="'+w+'" '+(wind===w?'selected':'')+'>'+t(['الشمال','الشرق','الجنوب','الغرب','مجهولة'][j],['North','East','South','West','Unknown'][j])+'</option>').join('')}</select></label>
+ <p id="choiceRoute" role="status"></p>
+ <div class="choiceUnits">${unitOptions}</div>
+ <p>${sample?t('البدء يحمّل حضوراً وفحوصاً افتراضية.','Starting loads sample attendance and checks.'):t('الآلية الرئيسية مطلوبة. راجع الفحوص والتكليفات عند تعذّر التحرك.','Lead unit required. Check assignments and inspections if unavailable.')}</p>
+ <div class="choiceTabs">${key('report',t('بلاغ حريق تدريبي','Report drill fire'))}${key('go',t('تحريك الآليات','Dispatch units'),true)}</div>`:
+ editable?(arrived&&site===incidentSite()?deploymentControls().replaceAll('data-action=','data-intervene='):'')+'<p>'+t('أنهِ الرحلة الحالية قبل بدء بلاغ آخر.','Finish this trip before starting another.')+'</p>'+key('end',t('إنهاء الرحلة الحالية','End current trip')):
+ tab===0&&i<8&&!locked?key('select',t('اعتماد خزان التمرين','Select exercise tank')):''}
+ </div>`;
+ document.body.append(popup);
+ const q=selector=>popup.querySelector(selector),bearing=q('select');
+ const actions=q('.choiceActions'),plan=q('.choicePlan');
+ function showPlan(k){
+   const type=profiles[site.id.split('-')[0]],record=edits.records[k+'-'+i]?.at(-1);
+   actions.hidden=true;
+   plan.innerHTML='<h3>'+k+' · '+site.id+'</h3><p>'+t(type[0],type[1])+' · '+t(type[2],type[3])+'</p><p>'+
+    (k==='PIP'?t('راجع المداخل ومصادر المياه على مخطط معتمد.','Verify access and water on an approved plan.'):t('أكد رمز الموقع وسجّل الموارد المطلوبة ووقت الوصول.','Confirm the site ID and record resources and arrival time.'))+'</p>'+
+    '<p>'+t('بطاقة تدريبية غير معتمدة','Unapproved training card')+'</p><div class="memo" dir="auto">'+(record?safeText(record.value):t('لا توجد خطة محفوظة لهذا الموقع.','No saved plan for this site.'))+'</div>'+
+    '<div class="choiceTabs">'+key('menu',t('رجوع','Back'))+key('details',t('تفاصيل البطاقة','Full card'))+'</div>';
+   planKey=k;
+ }
+ function refresh(){
+   const r=approach(i,bearing.value);
+   const reason=bearing.value==='U'?t('حدّد مصدر الريح','Choose a wind direction'):blocked?t('مخرج المحطة مغلق','Station exit closed'):t('لا توجد نقطة متاحة في جهة مصدر الريح.','No reachable upwind point.');
+   q('#choiceRoute').textContent=r?t('أقرب نقطة من جهة مصدر الريح · رسم تدريبي فقط · ','Nearest upwind point · illustrative only · ')+r.distance.toFixed(1)+' px · STG '+r.p:reason;
+   q('[data-pick=go]').disabled=!r||!q('.choiceUnits input').checked;
+   q('[data-pick=report]').disabled=bearing.value==='U';
+ }
+ if(bearing){bearing.onchange=refresh;refresh();}
+ if(planKey)showPlan(planKey);
+ popup.onclose=()=>popup.remove();
+ popup.onclick=e=>{
+   const intervention=e.target.closest('button')?.dataset.intervene;
+   if(intervention&&localMap()&&arrived&&site===incidentSite()){
+     popup.close();popup.remove();
+     applyAction(intervention);render();mapChoices(i,event);return;
+   }
+   const a=e.target.closest('button')?.dataset.pick;
+   if(!a)return;
+   if(a==='PIP'||a==='PDA'){showPlan(a);return;}
+   if(a==='menu'){actions.hidden=false;plan.innerHTML='';return;}
+   if(a==='close'){popup.close();return;}
+   if(a==='end'&&!confirm(t('إنهاء الرحلة الحالية؟','End this trip?')))return;
+   const picks=Array.from(popup.querySelectorAll('.choiceUnits input:checked'),el=>+el.value);
+   popup.close();
+   siteIndex=i;material=0;
+   if(a==='leak'){hazClick('openHaz');return;}
+   if(a==='details'){card=planKey;render();$('siteDetails').scrollIntoView({block:'start'});return;}
+   if(a==='select'){document.querySelector('[data-action="tank'+(i+1)+'"]')?.click();return;}
+   if(!localMap())return;
+   if(a==='end')resetTrip(true);
+   else{
+     if(sample)loadExample();
+     if(!goField(i,bearing.value,picks,a==='go')){render();mapChoices(i);return;}
+   }
+   render();$('atlas')?.scrollIntoView({block:'center'});
+ };
+ popup.showModal();
+ if(event&&event.clientX&&innerWidth>=720){
+   const box=popup.getBoundingClientRect();
+   popup.style.margin='0';
+   popup.style.left=Math.max(8,Math.min(innerWidth-box.width-8,event.clientX+14+box.width<innerWidth?event.clientX+14:event.clientX-box.width-14))+'px';
+   popup.style.top=Math.max(8,Math.min(innerHeight-box.height-8,event.clientY-50))+'px';
+ }
 }

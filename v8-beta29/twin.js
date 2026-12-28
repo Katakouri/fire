@@ -3,7 +3,7 @@
 // come from the plan. Volumes, roof heights and equipment are illustrative.
 const facilityTwin=(()=>{
  const defaults={angle:-.38,tilt:.87,zoom:1,mode:'sector',x:0,y:0,labels:true};
- const liveCamera={...defaults};
+ const liveCamera={...defaults,mode:'all'};
  const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
  function crewCard(r,i){
    if(r?.out)return '';
@@ -18,7 +18,7 @@ const facilityTwin=(()=>{
  function panel(){
    const key=(id,label)=>'<button type="button" data-camera="'+id+'">'+label+'</button>';
    return `<div class="twin" id="atlas">
-    <div class="twinBar">${arrived?key('crew',t('الفريق','Crew')+' · TK-0'+tank):''}${key('sector',t('الخزانات','Tanks'))}${key('all',t('المنشأة','Facility'))}${key('focus',t('تركيز','Focus'))}${key('reset',t('إعادة ضبط','Reset'))}</div>
+    <div class="twinBar">${arrived?key('crew',t('الفريق','Crew')+' · '+incidentSite().id):''}${key('sector',t('الخزانات','Tanks'))}${key('all',t('المنشأة','Facility'))}${key('focus',t('تركيز','Focus'))}${key('reset',t('إعادة ضبط','Reset'))}</div>
     <div class="crewScene">
     ${arrived?rows.slice(0,2).map(crewCard).join(''):''}
     <canvas id="twinCanvas" tabindex="0" aria-label="${t('مجسم تدريبي. استخدم الأسهم للتدوير والميل.','Training model. Use arrow keys to rotate and tilt.')}"></canvas></div>
@@ -26,7 +26,7 @@ const facilityTwin=(()=>{
     <div class="twinBar" dir="ltr">${key('left','↶')}${key('right','↷')}${key('down','▽')}${key('up','△')}${key('out','−')}${key('in','+')}${key('labels',t('الأسماء','Labels'))}</div>
     <label>${t('الموقع المحدد','Selected site')}<select id="twinSite">${sites.map((v,i)=>'<option value="'+i+'" '+(i===siteIndex?'selected':'')+'>'+v.id+' · '+t(v.a,v.b)+'</option>').join('')}</select></label>
     <p>${t('اسحب للتدوير واضغط على موقع لاختياره. الأبعاد والارتفاعات تقريبية للتدريب فقط.','Drag to orbit and tap a site to select it. Dimensions and heights are illustrative only.')}</p>
-    <p class="notice">${t('حالة التمرين','Exercise state')} · TK-0${tank} · ${phaseName()} · ${status()}</p>
+    <p class="notice">${t('حالة التمرين','Exercise state')} · ${incidentSite().id} · ${phaseName()} · ${status()}</p>
    </div>`;
  }
  function review(){
@@ -42,6 +42,7 @@ const facilityTwin=(()=>{
  }
  function mount(record=null){
    const cam=record?{...defaults}:liveCamera;
+   if(!record&&field&&!focusTanks&&cam.mode==='sector')frameScene(false,arrived);
    if(!record&&!arrived&&cam.mode==='crew')commandReset();
    function commandReset(){Object.assign(cam,defaults);}
    let moving=false;
@@ -104,12 +105,12 @@ const facilityTwin=(()=>{
      if(id==='reset')commandReset();
      invalidate();
    }
-   function select(i){
+   function select(i,event){
      if(!sites[i])return;
      siteIndex=i;material=0;
      if(i>=8)focusTanks=false;
      if(cam.mode==='sector'&&i>=8)cam.mode='focus';
-     render();$('twinCanvas')?.focus({preventScroll:true});
+     render();$('twinCanvas')?.focus({preventScroll:true});if(event)mapChoices(i,event);
    }
    if(!record)$('twinSite').onchange=e=>select(+e.target.value);
    canvas.onkeydown=e=>{
@@ -133,14 +134,14 @@ const facilityTwin=(()=>{
      const turn=drag.turned;drag=null;if(turn)return;
      const rect=canvas.getBoundingClientRect();
      const hit=hits.map(v=>({...v,d:Math.hypot(v.x-e.clientX+rect.left,v.y-e.clientY+rect.top)})).filter(v=>v.d<v.radius).sort((a,b)=>a.d-b.d)[0];
-     if(!record&&hit)select(hit.i);
+     if(!record&&hit)select(hit.i,e);
    };
    const visible=()=>{
      if(document.hidden&&started!==null){started=null;setProgress(progress);}
      if(!document.hidden)invalidate();
    };
    function draw(){
-     const tankID=record?record.site:tank,selectedID=record?record.site-1:siteIndex;
+     const tankID=record?record.site:field?field.site+1:tank,selectedID=record?record.site-1:siteIndex;
      hits=[];
      for(const b of nav){
        const id=b.dataset.camera;
@@ -155,8 +156,9 @@ const facilityTwin=(()=>{
      const r=record?{path:record.path,p:record.path.at(-1)}:route();
      const crew=cam.mode==='crew'&&r;
      const [sx0,sy0]=crew?Drill.xy(r.p):[0,0];
-     const [cx,cy]=crew?[sx0,sy0]:all?[768,432]:focus?[selected.x,selected.y]:[380,334];
-     const [sx,sy]=crew?[240,240]:all?[1580,920]:focus?[440,390]:[790,700];
+     const target=crew&&field?incidentSite():{x:sx0,y:sy0};
+     const [cx,cy]=crew?[(sx0+target.x)/2,(sy0+target.y)/2]:all?[768,432]:focus?[selected.x,selected.y]:[380,334];
+     const [sx,sy]=crew?[240+Math.abs(sx0-target.x),240+Math.abs(sy0-target.y)]:all?[1580,920]:focus?[440,390]:[790,700];
      const band=!record&&arrived&&rows.slice(0,2).some(row=>!row?.out)?70:0;
      const k=cam.zoom*Math.min(w/(sx*Math.abs(ca)+sy*Math.abs(sa)),(h-band)/((sy*Math.abs(ca)+sx*Math.abs(sa))*st+100*ct));
      function project(x,y,z=0){
@@ -223,7 +225,7 @@ const facilityTwin=(()=>{
      for(const x of [222,231,240,427,434])line([[x,70],[x,588],[435,588]],'#bbc8ce',Math.max(1,4*k));
      if(!record)for(const id of closures)line(Drill.roads[id].map(Drill.xy),'#ff4c46',Math.max(3,k*9),[9,4]);
      if(!record&&blocked)line([[615,602],[658,602]],'#ff4c46',5);
-     if(r){
+     if(r&&(record||sceneVisible())){
        line(r.path.map(Drill.xy),'#30f3e2',Math.max(2,k*6));
        const [x,y]=Drill.xy(r.p);disc(x,y,1,12,'#25e3d0','#f2ffff');
      }
@@ -271,9 +273,9 @@ const facilityTwin=(()=>{
        hits.push({i,x:X,y:Y,radius:Math.max(15,(i<8?42:25)*k)});
      }
      objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.fn());
-     const [tx,ty]=Drill.tanks[tankID-1];
+     const [tx,ty]=record?Drill.tanks[tankID-1]:incidentXY();
      const [dx,dy]=record?[0,0]:Drill.directions[wind]||[0,0];
-     if(!record&&attack.phase!==2){
+     if(!record&&sceneVisible()&&attack.phase!==2){
        const intensity=attack.phase===1?.53:1;
        if(wind!=='U')for(let j=0;j<6;j++)disc(tx-dx*j*13,ty-dy*j*13,78+j*10,12+j*3,'#10192580');
        for(let j=-1;j<=1;j++){
@@ -285,7 +287,17 @@ const facilityTwin=(()=>{
        }
      }
      const ground=!record&&arrived&&r?Drill.xy(r.p):Drill.xy(Drill.depot);
-     const engine=record?Drill.position(record.path,Drill.length(record.path)*progress/(100*Drill.speed)):journey&&!reduced()?Drill.position(journey.path,performance.now()-journey.start):{x:ground[0],y:ground[1]};
+     const engine=record?Drill.position(record.path,Drill.length(record.path)*progress/(100*Drill.speed)):journey&&!reduced()?field?fieldPoint(performance.now()):Drill.position(journey.path,performance.now()-journey.start):{x:ground[0],y:ground[1]};
+     if(!record&&field)field.units.slice(1).forEach((u,i)=>{
+       const p=fieldPoint(reduced()?0:performance.now(),i+1);
+       if(arrived){
+         p.y+=(p.y<100?1:-1)*(i+1)*35;
+         line([[p.x,p.y,5],[engine.x,engine.y,5]],'#98ddff',2,[5,3]);
+       }
+       box(p.x,p.y,46,22,19,'#5cb9ec','#226898','#154671');
+       box(p.x+13,p.y,14,23,9,'#e3fafb','#18314b','#284567',9);
+       caption(p.x,p.y,41,fleet[u].id,'#145788');
+     });
      const {x:ex,y:ey}=engine;
      box(ex,ey,48,23,20,'#ff6447','#c8332c','#8a2c26');
      box(ex+14,ey,14,24,9,'#d2e7ef','#203d4e','#15304a',9);
@@ -304,7 +316,7 @@ const facilityTwin=(()=>{
        disc(x,y,heights[selectedID]+1,selectedID<8?46:19,'#ffb74844','#ffca56');
        caption(x,y,heights[selectedID]+26,id,'#985300',selectedID);
      }
-     if(!crew)caption(tx,ty,54,'TK-0'+tankID,record?'#985300':attack.phase===2?'#147567':'#ae3025',tankID-1);
+     if(!crew)caption(tx,ty,54,sites[tankID-1].id,!record&&!sceneVisible()?'#11243a':record?'#985300':attack.phase===2?'#147567':'#ae3025',tankID-1);
      caption(ex,ey,42,record?(record.unit||t('مسار','Route')):'FE-01','#a73125');
      moving=false;
      const cards=[];
@@ -393,5 +405,8 @@ const facilityTwin=(()=>{
    },1000);
    return ()=>{alive=false;observer.disconnect();cancelAnimationFrame(raf);clearInterval(deadlineTimer);document.removeEventListener('visibilitychange',visible)};
  }
- return {panel,review,mount};
+ function frameScene(sector,close=false){
+   Object.assign(liveCamera,defaults,{mode:close?'crew':sector?'sector':'all'});
+ }
+ return {panel,review,mount,frameScene};
 })();

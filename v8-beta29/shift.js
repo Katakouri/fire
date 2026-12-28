@@ -25,7 +25,7 @@ function sampleButton(){
  return typeof linkedSession==='undefined'&&role===0&&!history06.length?btn('exampleShift',t('تحميل مثال بحضور وفحوص افتراضية','Load sample attendance and checks'),true):'';
 }
 let gearUnit=0,driverUnit=0,personIndex=0,transfer=null;
-const busy=u=>rows.some(r=>r&&!r.out&&r.unit===u)||(u===0?!!(journey||arrived):!free06(u-1));
+const busy=u=>attached(u)||rows.some(r=>r&&!r.out&&r.unit===u)||(u===0?!!(journey||arrived):!free06(u-1));
 const roster=u=>people.filter(p=>p.unit===u&&p.attendance===true);
 const kitItems=()=>[t('الخوذة','Helmet'),t('القفازات','Gloves'),t('الملابس الواقية','Protective clothing'),t('جهاز الاتصال','Radio')];
 const vehicleItems=()=>[t('الإطارات','Tyres'),t('الإنارة','Lights'),t('الوقود','Fuel'),t('مستوى الماء','Water level')];

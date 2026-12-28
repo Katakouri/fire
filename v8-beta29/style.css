@@ -616,3 +616,23 @@ main .chart .mapFrame{box-shadow:0 0 0 1px var(--edge)}
 #panelHelp .glyph{margin-inline:8px;width:18px}
 #panelHelp p{padding:0 16px 14px;color:var(--ink);font-size:15px}
 @media print{#panelHelp{display:none}}
+
+.mapChoices{width:min(400px,94vw);max-height:85dvh;overflow:auto;border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 16px 48px #00192f55;padding:16px}
+.mapChoices::backdrop{background:#07172644}
+.mapChoices .choiceTitle,.choiceTabs,.choiceUnits,.fieldStatus{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-block:6px}
+.mapChoices .choiceTitle,.fieldStatus{justify-content:space-between}
+.mapChoices strong{font-size:17px}
+.mapChoices :is(button,select){min-width:44px;min-height:44px;background:var(--soft);color:var(--ink);border:1px solid var(--edge);border-radius:9px;font-size:14px;padding:7px}
+.mapChoices .choiceTabs button{flex:1}
+.mapChoices button.active{background:var(--action);color:var(--actionInk)}
+.mapChoices label{padding:8px 0;font-size:14px;justify-content:space-between}
+.mapChoices p{font-size:14px;margin:9px 0}
+.mapChoices .choiceUnits label{gap:5px;flex:1;direction:ltr;justify-content:start;min-width:90px}
+.mapChoices .choiceUnits input{margin:0;width:20px;height:20px}
+.mapChoices .memo{overflow-wrap:anywhere}
+.fieldStatus{background:var(--soft);padding:8px;border-radius:10px;font-weight:650;font-size:14px}
+.chart .shortcuts button[data-action=mapMenu]{background:var(--action);color:var(--actionInk)}
+.atlas .canvas05 svg text{pointer-events:none}
+.launchHint{font-size:14px;margin:6px 0;color:var(--link)}
+.mapChoices button:disabled{opacity:.5}
+.mapChoices [hidden]{display:none!important}

@@ -48,7 +48,7 @@ function log06(key,detail,actor=role){
  history06.push(event);
 }
 const active06=c=>!['closed','cancelled'].includes(c.state);
-const free06=u=>!attached(u+1)&&!calls.some(c=>c.unit===u);
+const free06=u=>(typeof reserved!=="function"||!reserved(u+1))&&!attached(u+1)&&!calls.some(c=>c.unit===u);
 const info06=c=>'#'+c.id+' · TK-0'+c.site+(c.unit===null?'':' · '+units[c.unit]);
 function record06(c,state,actor){
  c.state=state;

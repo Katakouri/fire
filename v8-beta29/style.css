@@ -662,3 +662,90 @@ body:has(#overdue:not(:empty)) .alarmDock{position:static}
  .atlas #engine,.atlas [id^=convoy]{transition:none}
  @media(prefers-reduced-motion:reduce){.atlas [data-unit]{transition:none}}
 }
+
+/* Incident picker and touch command map */
+.mapChoices .typeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.typeGrid button{display:flex;align-items:center;gap:6px;text-align:start;font-weight:700}
+.mapChoices .typeGrid button{border-inline-start:3px solid #ef7147;background:var(--panel)}
+.mapChoices .typeGrid button:nth-child(3),.mapChoices .typeGrid button:nth-child(4){border-color:#a477cf}
+.mapChoices .typeGrid button:nth-child(n+9){border-color:#1aad9b}
+.mapChoices .typeGrid button:hover{background:var(--soft)}
+.typePanel h3{margin:10px 0;font-size:14px;color:var(--link)}
+.mapChoices .priorityBar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0 10px}
+.mapChoices .priorityBar button{padding:5px 1px;min-width:0;font-size:13px}
+.mapChoices [aria-pressed=true]{border:2px solid var(--action);color:var(--link);font-weight:bold}
+.mapChoices [aria-pressed=true]:before{content:'✓ '}
+.pdaReview{border:1px solid var(--link);padding:10px;border-radius:12px;background:var(--soft);font-size:14px}
+.mapChoices .choiceUnits label{font-size:12px;flex-basis:110px;padding:4px}
+.mapChoices .choiceUnits label:has(:disabled){color:var(--hot)}
+.mapChoices details{background:var(--soft);border-radius:10px;padding:10px;margin:8px 0}
+.mapChoices summary{font-size:14px;font-weight:700;cursor:pointer}
+.mapChoices input[type=number]{min-width:0;width:95px}
+.mapChoices .routing select{max-width:55%}
+#routeRecap{font-size:12px;color:var(--muted)}
+.dispatchFoot{display:grid;grid-template-columns:2fr 1fr;gap:6px;position:sticky;bottom:0;background:var(--panel);padding:8px 0}
+.mapChoices .dispatchFoot button.active{grid-column:1/-1;background:linear-gradient(115deg,#075696,#007653);color:white;border:none;font-weight:750}
+.incidentRail{display:flex;gap:6px;overflow:auto;max-width:100%;margin:6px 0}
+.incidentRail button{flex-shrink:0;font-size:13px;border-inline-start:4px solid #ec7044}
+.newDispatch{position:fixed;z-index:90;bottom:18px;left:50%;transform:translateX(-50%);width:min(92vw,420px);padding:14px;background:var(--panel);color:var(--ink);border:2px solid var(--link);border-radius:14px;box-shadow:0 10px 40px #00183344}
+.newDispatch p{margin:8px 0}.newDispatch button{width:100%}
+.mapFloat{position:absolute;left:9px;top:10px;display:grid;gap:5px;direction:ltr}
+.mapFloat button,.mapLegend summary{box-shadow:0 2px 8px #071c3555;background:var(--panel);color:var(--ink);border-radius:11px}
+.mapFloat button{width:40px;min-height:40px;padding:0;font-size:21px}
+.mapLegend{position:absolute;bottom:8px;right:8px;max-width:80%;background:var(--panel);border-radius:11px;font-size:12px}
+.mapLegend summary{padding:9px;cursor:pointer;font-weight:bold}
+.mapLegend p{padding:0 12px 8px}
+.mapScale{position:absolute;bottom:9px;left:9px;direction:ltr;background:#f7fbffed;color:#0d2844;padding:6px 9px;border-radius:8px;font:700 11px system-ui;pointer-events:none}
+.mapScale i{display:inline-block;border-bottom:4px solid #0d2844;margin-left:4px;vertical-align:middle}
+@media(max-width:700px){
+ .mapChoices:has(.typePanel,.dispatchSheet){margin:auto auto 0;width:100vw;max-width:100vw;max-height:91dvh;border-radius:20px 20px 0 0;padding:12px 12px max(14px,env(safe-area-inset-bottom))}
+ .mapChoices:has(.dispatchSheet) .choiceTitle strong{font-size:15px}
+ .mapChoices .typeGrid button{font-size:13px;min-height:43px}
+ #view .chart:has(.mapFloat){padding:7px}
+ .chart .mapHead h2,.chart .mapHead .heading span,.chart .launchHint{display:none}
+ .chart .mapHead{float:inline-end}
+ .chart .mapHead button,.chart .opsStrip button{font-size:12px;min-height:40px;padding:6px}
+ .opsStrip{margin:0 0 7px}
+ .chart .line.scopeBar{clear:both}
+ .chart .line.scopeBar button{font-size:12px;padding:3px}
+ .chart .mapFrame .atlas{margin:0;max-height:57dvh;min-height:min(49dvh,430px);display:flex;align-items:safe center;background:#bdc8c6}
+ .chart .atlas .canvas05{flex-shrink:0}
+ .chart .shortcuts{display:flex;flex-wrap:wrap;gap:4px}
+ .chart .shortcuts button,.chart .shortcuts .windPlate{font-size:12px;min-height:36px;padding:6px}
+}
+@media screen and (max-width:700px){
+ .signed main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .signed #tools:not(:empty){position:fixed;inset:auto 7px max(6px,env(safe-area-inset-bottom));z-index:43;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;width:auto;height:auto;background:var(--panel);border-radius:18px;box-shadow:0 4px 26px #09203038;scrollbar-width:thin}
+ .signed #tools button{min-width:72px;flex:0 0 auto;min-height:51px;max-width:125px;white-space:nowrap;scroll-snap-align:start}
+ .signed #tools button.active{border:0;border-bottom:3px solid var(--link)}
+ .signed #tools strong,.signed #tools .railGroup{display:none}
+ .newDispatch{bottom:86px}
+ .chart:has(.mapFloat){display:flex;flex-direction:column}
+ .chart .mapHead{order:1;display:flex}
+ .chart .scopeBar,.chart .shortcuts,.chart .zoom{order:1}
+ .chart .mapFrame~*{order:2}
+ .chart .mapFrame{margin:3px 0 7px}
+ .chart .mapFrame .atlas{height:54dvh}
+ .opsStrip button{flex:auto}
+ .opsStrip span,.opsStrip bdi{font-size:11px}
+ .chart .mapFrame button{min-height:39px}
+ #view button,#view input,#view select{scroll-margin-bottom:100px}
+ .mapChoices .choiceTitle{gap:4px}
+}
+.insetMap{position:absolute;bottom:8px;left:9px;z-index:2;color:var(--ink);font-size:12px}
+.insetMap summary{background:var(--panel);box-shadow:0 2px 8px #071c3555;padding:9px;cursor:pointer;border-radius:11px;font-weight:bold}
+.insetMap svg{position:absolute;width:155px;left:0;bottom:40px;border:2px solid white;box-shadow:0 3px 16px #0004;border-radius:9px;cursor:crosshair}
+.mapFrame .mapScale{left:50%;transform:translateX(-50%);bottom:12px;white-space:nowrap}
+.mapScale i{vertical-align:middle}
+.mapFrame .atlas .canvas05 svg text.siteTag{font:800 21px system-ui;stroke:none;fill:#0a2338}
+@media(max-width:700px){
+ .chart .opsStrip{gap:4px}
+ .chart .opsStrip button{padding:5px;min-height:40px}
+ .signed #tools button{min-width:62px;font-size:11px}
+ .chart .mapFrame .atlas{height:57dvh}
+ .chart .mapFloat{top:6px;left:5px;gap:3px}
+ .chart .mapFloat button{min-height:35px;width:35px;font-size:16px}
+ .chart .mapScale{font-size:10px;bottom:48px}
+ .chart .mapFrame:has(.scale1) .mapFloat{flex-direction:column;display:flex}
+
+}

@@ -40,6 +40,7 @@ const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-m
 const primary06=()=>'FE-01 / A · '+(field?incidentSite().id:'TK-0'+tank);
 function resetTrip(scenarioChange=false){
  if(field){
+   if(field.report)closeReport(field.report);
    if(field.ops)log06("resource",resourceSummary());
    const missingIDs=arrived?membersOnScene().filter(i=>!field.par.has(i)).map(i=>people[i].id):[];
    log06('fieldEnd',incidentSite().id+' · '+elapsedDrill()+' · PAR '+(arrived?field.par.size+'/'+membersOnScene().length:'—')+(missingIDs.length?' · ? '+missingIDs.join(' / '):'')+(field.rescue!==null?' · RIT OPEN '+fleet[field.rescue].id:'')+(field.supplyLost?' · SUPPLY LOST':'')+(field.distress?' · MAYDAY OPEN '+people[field.distress.person].id:''));
@@ -55,7 +56,7 @@ function resetTrip(scenarioChange=false){
 }
 function dispatch(){
  const r=route();
- if(!r||missing(0).length)return;
+ if(!r||missing(0).length||(!field&&typeof reserved==='function'&&reserved(0)))return;
  attack=freshAttack();
  log06('sent',primary06()+' · '+wind+(field?' · '+field.units.map(u=>fleet[u].id).join(' / '):''));
  journey={path:r.path,start:performance.now(),epoch:Date.now()};
@@ -198,6 +199,7 @@ function sceneVisible(){
  return !!(field||journey||arrived||focusTanks||showWater||showNetwork||typeof linkedSession!=='undefined');
 }
 function exerciseLayer(){
+ if(typeof reports!=='undefined'&&!field&&!journey&&!arrived&&reports.some(c=>!c.closed))return '<g pointer-events="none">'+roadOverlay()+supportLines(calls.filter(active06))+'</g>';
  if(!sceneVisible())return '<g pointer-events="none">'+roadOverlay()+supportLines(calls.filter(active06))+'</g>';
  const r=route(),[dx,dy]=Drill.directions[wind]||[0,0];
  const [x,y]=Drill.xy(arrived&&r?r.p:Drill.depot);
@@ -430,6 +432,7 @@ function trainingNow(){
  return Date.now()+(typeof linkedSession!=='undefined'?linkedSession.offset||0:0);
 }
 function tick(){
+ reportHousekeeping();
  opsTick();
  if(field&&$('drillClock'))$('drillClock').textContent=elapsedDrill();
  alertBA();
@@ -513,7 +516,7 @@ function render(){
  $('tools').innerHTML=current?rail(current,titles):'';
  $('view').innerHTML=current?[facilityMap,inspection,ba,summary,checklist,checklist,facilityMap,facilityMap,commandCenter,attendanceView,equipmentBA,openKnowledge,debriefPanel,dashboard,hazPanel][tab]():lobby();
  if(current&&field?.distress)$('view').insertAdjacentHTML('afterbegin','<div class="full alarmDock">'+incidentAlert()+'</div>');
- if(current&&isMap()){centerAtlas();animateCrew();for(const i of [0,1]){const h=$('hoseCurve'+i);if(h?.getTotalLength&&$('hoseLength'+i))$('hoseLength'+i).textContent=Math.round(h.getTotalLength())+' px';}}
+ if(current&&isMap()){centerAtlas();mapGestures();animateCrew();for(const i of [0,1]){const h=$('hoseCurve'+i);if(h?.getTotalLength&&$('hoseLength'+i))$('hoseLength'+i).textContent=Math.round(h.getTotalLength())+' px';}}
  tick();
  $('foot').textContent=typeof linkedSession!=='undefined'?t('تمرين مشترك محفوظ على الخادم','Shared training saved on the server'):t('نموذج افتراضي للتدريب فقط. إعادة تحميل الصفحة تمسح التمرين.','Synthetic training only. Reloading clears the exercise.');
 }
@@ -592,7 +595,7 @@ $('theme').onclick=()=>{preference=document.documentElement.className.startsWith
 $('menu').onclick=()=>{compact=!compact;themeUI();$('menu').setAttribute('aria-expanded',String(!compact));if(isMap())centerAtlas()};
 $('lang').onclick=()=>{ar=!ar;render()};
 document.addEventListener('click',e=>{
- if(leakInput(e)||opsClick(e))return;
+ if(leakInput(e)||opsClick(e)||freeTap(e))return;
  const a=e.target.closest?.('button[data-action],circle[data-action]')?.dataset.action??e.target.dataset.action;if(editClick(e,a)||!a)return;
  if(role!==null&&isMap()&&document.createElement){
    if(/^site\d+$/.test(a)&&sites[Number(a.slice(4))]){

@@ -636,3 +636,32 @@ main .chart .mapFrame{box-shadow:0 0 0 1px var(--edge)}
 .launchHint{font-size:14px;margin:6px 0;color:var(--link)}
 .mapChoices button:disabled{opacity:.5}
 .mapChoices [hidden]{display:none!important}
+
+/* Local command & accountability */
+.fieldBoard{scroll-margin-top:84px}
+.fieldBoard .heading h2{margin:0;font-size:17px}
+#drillClock{background:var(--tint);color:var(--link);padding:4px 10px;border-radius:8px;font-weight:750}
+.fieldBoard>strong{font-size:21px;display:block;margin-top:12px}
+.fieldBoard p,.fieldBoard .unitRow,.fieldEvents{font-size:14px}
+.fieldBoard .unitRow{padding:10px 0;border-bottom:1px solid var(--edge)}
+.unitRow strong{font-size:16px}
+.fieldBoard .unitRow bdi{color:var(--muted);font-size:13px}
+.parGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:5px}
+.parGrid button{direction:ltr;font-size:13px;padding:5px}
+.parGrid button.active{background:#006650;color:white}
+.distressBox{border:1px solid var(--danger);padding:10px;border-radius:10px}
+#view .distressBox h3{color:var(--danger);margin:0}
+.distressBox select{max-width:100%}
+.distressBox button{width:100%}
+.distressBox button[data-action=mayRaise],.drillAlarm{color:white;background:#9b1832}
+.drillAlarm{padding:12px;border-radius:9px;font-weight:700}
+.fieldEvents{padding:0;list-style:none}
+.fieldEvents li{padding:6px 0;border-bottom:1px solid var(--edge)}
+.fieldEvents time{color:var(--muted);font-size:13px}
+.mapChoices #fieldSpeed{background:var(--panel);color:var(--ink);border-color:var(--edge)}
+.alarmDock{position:sticky;top:72px;z-index:4}
+body:has(#overdue:not(:empty)) .alarmDock{position:static}
+.parHeading{scroll-margin-top:165px}
+.crewCard.distress{background:#901632}
+.crewCard.distress small{font-weight:850;color:white}
+@media(max-width:1000px){.alarmDock{top:0}.parHeading{scroll-margin-top:100px}}

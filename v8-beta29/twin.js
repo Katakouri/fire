@@ -8,10 +8,10 @@ const facilityTwin=(()=>{
  function crewCard(r,i){
    if(r?.out)return '';
    const pct=r&&r.nominal?clamp(100*r.pressure/r.nominal,0,100):null;
-   return `<div class="crewCard" id="crewCard${i}" dir="ltr" hidden>
+   return `<div class="crewCard${field?.distress?.person===i?' distress':''}" id="crewCard${i}" dir="ltr" hidden>
      <strong>${ffID(i)} <span id="crewTime${i}"></span></strong>
      <span>${r?baID(i)+' · '+r.pressure+' bar':'SIM · — bar'}</span>
-     <small>${service[i]?t('صيانة','Service'):r?t('للخروج','Exit due'):t('مؤقت تدريبي','Drill timer')}</small>
+     <small>${field?.distress?.person===i?'MAYDAY':service[i]?t('صيانة','Service'):r?t('للخروج','Exit due'):t('مؤقت تدريبي','Drill timer')}</small>
      <i aria-hidden="true" class="airGauge ${pct===null?'unknown':''}"><i data-pct="${pct??0}"></i></i>
    </div>`;
  }

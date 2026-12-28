@@ -3,6 +3,9 @@
 const calls=[],history06=[];
 const units=['FE-02 / B','FE-03 / C'];
 const labels06={
+ parYes:['تأكيد حصر فرد','PAR confirmed'],parUndo:['سحب تأكيد الحصر','PAR unconfirmed'],parNew:['جولة حصر جديدة','New PAR round'],
+ mayRaise:['استغاثة تدريبية','Drill MAYDAY'],mayAck:['استلام الاستغاثة','MAYDAY acknowledged'],mayResolve:['انتهاء حالة الاستغاثة','MAYDAY resolved'],
+ fieldEnd:['تقرير نهاية التمرين','Exercise end report'],fieldWeather:['الريح في التمرين','Exercise wind'],
  publishHaz:['مشاركة تمرين تسرب','Leak exercise shared'],endHaz:['إنهاء تمرين التسرب','Leak exercise ended'],
  jetOn:['بدء الرش التدريبي','Training spray started'],jetOff:['وقف الرش التدريبي','Training spray stopped'],
  contain:['تأكيد السيطرة في التمرين','Containment confirmed in drill'],extinguish:['تأكيد الإخماد في التمرين','Extinguishment confirmed in drill'],

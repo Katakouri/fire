@@ -19,7 +19,7 @@ function roadOverlay(){
 }
 function roadPanel(){
  const sections=Object.keys(Drill.roads);
- const editable=tab===0&&[0,7].includes(role);
+ const editable=!field&&tab===0&&[0,7].includes(role);
  const closed=[...(blocked?['FS']:[]),...closures];
  const names={N1:['شمال غربي','North west'],N2:['شمال شرقي','North east'],S1:['جنوب غربي','South west'],S2:['جنوب شرقي','South east'],W1:['غرب علوي','West upper'],W2:['غرب سفلي','West lower'],E1:['شرق علوي','East upper'],E2:['شرق سفلي','East lower']};
  return `<div class="roads" id="roads"><div class="heading">${btn('network',t('شبكة الطرق','Road network'),showNetwork)}
@@ -39,6 +39,10 @@ let journey=null, demoStart=0, frameId=null;
 const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const primary06=()=>'FE-01 / A · '+(field?incidentSite().id:'TK-0'+tank);
 function resetTrip(scenarioChange=false){
+ if(field){
+   const missingIDs=arrived?membersOnScene().filter(i=>!field.par.has(i)).map(i=>people[i].id):[];
+   log06('fieldEnd',incidentSite().id+' · '+elapsedDrill()+' · PAR '+(arrived?field.par.size+'/'+membersOnScene().length:'—')+(missingIDs.length?' · ? '+missingIDs.join(' / '):'')+(field.distress?' · MAYDAY OPEN '+people[field.distress.person].id:''));
+ }
  if(field&&!journey&&!arrived)log06('reset',primary06());
  if(journey||arrived)log06(scenarioChange?'reset':journey?'abort':'back',primary06());
  const finished=!scenarioChange&&attack.phase===2;
@@ -96,7 +100,7 @@ function crewSeconds(i){
  return rows[i]?Drill.remaining(rows[i],trainingNow()):demoSeconds(i);
 }
 function available(i){
- return arrived&&!rows[i]?.out&&!service[i]&&crewSeconds(i)>0;
+ return arrived&&field?.distress?.person!==i&&!rows[i]?.out&&!service[i]&&crewSeconds(i)>0;
 }
 function spraying(i){
  return attack.phase!==2&&attack.streams[i]&&assignments[i]&&available(i);
@@ -426,6 +430,7 @@ function trainingNow(){
  return Date.now()+(typeof linkedSession!=='undefined'?linkedSession.offset||0:0);
 }
 function tick(){
+ if(field&&$('drillClock'))$('drillClock').textContent=elapsedDrill();
  alertBA();
  rows.forEach((r,i)=>{
  const clock=$('clock'+i);if(!clock)return;
@@ -439,7 +444,9 @@ function tick(){
    }
    if(badge){
      const timer=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'! 00:00';
-     badge.textContent=ffID(i)+' '+(r?.out?'OUT':timer);
+     const distressed=field?.distress?.person===i;
+     badge.textContent=ffID(i)+' '+(distressed?'MAYDAY':r?.out?'OUT':timer);
+     if(distressed)$('tag'+i)?.setAttribute('class','crewTag expired');
    }
    if(!seconds&&!r?.out){
      $('tag'+i)?.setAttribute('class','crewTag expired');
@@ -511,6 +518,7 @@ function render(){
  }
  $('tools').innerHTML=current?rail(current,titles):'';
  $('view').innerHTML=current?[facilityMap,inspection,ba,summary,checklist,checklist,facilityMap,facilityMap,commandCenter,attendanceView,equipmentBA,openKnowledge,debriefPanel,dashboard,hazPanel][tab]():lobby();
+ if(current&&field?.distress)$('view').insertAdjacentHTML('afterbegin','<div class="full alarmDock">'+incidentAlert()+'</div>');
  if(current&&tab===12)mountReview();
  if(current&&isMap()){if(wantTwin)mountTwin();else{centerAtlas();animateCrew();}}
  tick();
@@ -597,10 +605,12 @@ document.addEventListener('click',e=>{
      const i=Number(a.slice(4));
      atlasAction(a);render();mapChoices(i,e);return;
    }
+   if(fieldAction(a))return;
+   if(a==='fieldJump'&&field&&localMap()){document.querySelector(arrived?'.parHeading':'.fieldBoard')?.scrollIntoView({block:'start'});return;}
    if(a==='fieldLaunch'&&field){mapChoices(field.site,e);return;}
    if(a==='mapMenu'){mapChoices(siteIndex,e);return;}
    if(a==='fieldStop'&&field&&localMap()){
-     if(confirm(t('إنهاء التمرين الحالي؟','End this drill?'))){resetTrip(true);render();}
+     if(endLocalExercise())render();
      return;
    }
  }
@@ -623,7 +633,7 @@ document.addEventListener('click',e=>{
    if(siteIndex===tank-1&&!field){render();return;}
  }
  if(field&&localMap()&&/^wind[NESWU]$/.test(a)&&!journey&&!arrived&&a!=='windU'){
-   goField(field.site,a.slice(-1),[],false);render();return;
+   goField(field.site,a.slice(-1),[],false,field.speed);render();return;
  }
  if(isMap()&&a==='arrive'&&!journey&&!arrived&&!field){focusTanks=true;scale=1;}
  if(typeof linkedSession!=='undefined'&&remoteClick(a))return;

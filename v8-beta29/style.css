@@ -582,3 +582,37 @@ main .chart .mapFrame{box-shadow:0 0 0 1px var(--edge)}
 }
 }
 @media print{#screenTitle,.railGroup{display:none}}
+
+/* Shift overview: same actions as the role's navigation. */
+.watchGrid,.watchFleet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}
+.watchGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr)}
+.watchGrid h2{display:flex;align-items:center;gap:8px;font-size:1.08rem}
+.watchGrid p,.watchFleet p{font-size:14px;margin:8px 0}
+.watchGrid button{display:flex;align-items:center;justify-content:center;width:100%;gap:8px;padding:8px}
+.watchGrid .item{font-size:14px}
+.watchRatio{position:relative;width:110px;margin:auto;display:grid;place-items:center}
+.watchRatio svg{background:none;margin:0;fill:none;stroke-width:7}
+.watchRatio bdi{position:absolute;font-weight:750;font-size:20px}
+.watchGrid .watchPreview{position:relative;padding:0;overflow:hidden;background:#102639}
+.watchPreview svg{margin:0;max-height:330px;border-radius:0;display:block}
+.watchPreview span{position:absolute;bottom:8px;inset-inline-end:8px;padding:4px 10px;background:#0b2035ed;color:#fff;border-radius:7px;font-size:13px}
+.watchCalls ol{padding:0;list-style:none}
+.watchCalls li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--edge)}
+.watchCalls time{color:var(--muted);font-size:12px}
+.watchFleet strong{font-size:18px}
+.watchFleet section{border-top:3px solid var(--good);font-size:14px}
+.watchFleet section:has(.late){border-top-color:var(--danger)}
+@media(max-width:1150px){
+ .watchGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .watchMap{grid-row:1;grid-column:1/-1}
+}
+@media(max-width:680px){
+ .watchGrid,.watchFleet{grid-template-columns:100%;gap:10px}
+ .watchCalls{grid-row:2}
+}
+
+#panelHelp{margin-bottom:12px;color:var(--link);background:var(--soft);border-radius:10px}
+#panelHelp summary{font-size:14px;font-weight:650;cursor:pointer;padding:11px 14px;min-height:46px}
+#panelHelp .glyph{margin-inline:8px;width:18px}
+#panelHelp p{padding:0 16px 14px;color:var(--ink);font-size:15px}
+@media print{#panelHelp{display:none}}

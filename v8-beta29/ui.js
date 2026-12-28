@@ -61,7 +61,7 @@ function move(now){
    log06('onsite',primary06(),null);
    arrived=true;journey=null;frameId=null;demoStart=Date.now();
    // Never replace an open BA form when a trip ends in another view.
-   if(role!==null&&[0,4,5,6,7,3,8].includes(tab))render();
+   if(role!==null&&[0,4,5,6,7,3,8,13].includes(tab))render();
    return;
  }
  if(!reduced()&&role!==null&&(isMap())){
@@ -286,6 +286,62 @@ function engineDrawing(){
  <path d="M238 20h17" stroke="#3492ee" stroke-width="8"/><path d="M264 20h15" stroke="#fc5340" stroke-width="8"/>
  <path d="M302 84h12" stroke="#fff" stroke-width="6"/>${wheel(78)}${wheel(266)}</svg>`;
 }
+// Short, role-aware panel help inspired by the V7.8 guide.
+function panelHelp(page){
+ const map=t('اختر الموقع من الصورة أو القائمة وافتح PIP أو PDA. المسافة بالبكسل على الصورة، وليست مسافة ميدانية.','Select a site on the map or list and open PIP or PDA. Distances are image pixels, not field measurements.');
+ const notes=[
+ map+' '+t('اختر الخزان والريح، وتحقق من نواقص الفريق قبل تحريك الآلية.','Select the tank and wind, then check crew requirements before dispatch.'),
+ t('اختر الآلية وسجّل نتيجة كل فحص. بعد تسجيل الإصلاح، أعد الفحص لتحديث الحالة.','Choose a unit and record each inspection result. Retest after recording a repair.'),
+ t('اختر الدخول أو الخروج قبل مسح رقم الجهاز. راجع هوية الفرد وأكّد العملية. المؤقت لموعد الخروج ولا يقدّر الهواء المتبقي.','Select entry or exit before scanning the device ID. Check the wearer and confirm. The timer tracks scheduled exit, not remaining air.'),
+ t('راجع الحضور والأعطال والبلاغات المفتوحة قبل تسليم المناوبة.','Review attendance, defects and open calls before handover.'),
+ t('اختر رقمك وحدد التجهيزات التي فحصتها فقط. راجع الآلية المعيّنة لك.','Choose your ID and mark only gear you checked. Review your assigned vehicle.'),
+ t('اختر الآلية وراجع عناصر الفحص الأربعة. تابع حالة الفريق المعيّن لها.','Select the vehicle, review all four checks and verify its crew.'),
+ map,map,
+ role===0?t('افتح بلاغ دعم للخزان ثم اختر وحدة متاحة. سجّل الوصول والعودة يدوياً وأغلق البلاغ بعد العودة.','Open a support call for a tank and assign a unit. Confirm arrival and return manually, then close the call.'):t('راجع بلاغات الدعم وتخصيص الآليات من سجل التمرين. وجهات الدعم مقترحة وليست تتبعاً مباشراً.','Review support calls and assignments in the exercise timeline. Destinations are proposed, not live tracking.'),
+ role===0?t('سجّل الحضور ثم وزّع الأفراد. يتطلب سيناريو كل آلية سائقاً وإطفائيين.','Record attendance and assign personnel. Each exercise vehicle requires a driver and two firefighters.'):t('راجع الحضور وتوزيع الأفراد ونواقص كل آلية.','Review attendance, assignments and missing checks for each vehicle.'),
+ t('طابق رقم الجهاز مع بطاقة التعريف قبل تنزيل الملصق. الرمز يعرّف الجهاز فقط.','Match the device ID before downloading a label. The barcode identifies the device only.'),
+ t('ابحث بالاختصار أو رقم المادة، مثل RACE أو UN 1005. افتح النتيجة للاطلاع على المصدر.','Search for a term or material number such as RACE or UN 1005. Expand an entry for its source.'),
+ t('اختر حدثاً من شريط المراجعة. يظهر العرض الثلاثي للأحداث ذات المسار المحفوظ. الحركة توضيحية.','Select a timeline event. Recorded routes offer a 3D view with illustrative movement.'),
+ t('قارن نواقص كل آلية بمهمتها الحالية. اضغط صورة القطاع لفتح الخريطة أو انتقل إلى مركز القيادة لمراجعة البلاغات.','Compare outstanding checks with each assignment. Select the sector image to open the map or review calls in the command center.'),
+ t('راجع المادة والريح وحجم التسرب وفترة اليوم. الرسم للتمرين فقط ولا يُستخدم لتحديد حدود ميدانية.','Review material, wind, spill size and time of day. This exercise diagram must not be used for field boundaries.')
+ ];
+ return notes[page];
+}
+// V7.8 command overview, backed only by the current training session.
+function shiftOverview(){
+ const pages=roles()[role][3],list=calls.filter(active06);
+ const mapPage=pages.includes(0)?0:7;
+ const shortcut=(page,title)=>pages.includes(page)?btn('tab'+page,icon(tabIcons[page])+title):'';
+ const complete=fleet.filter((_,u)=>!missing(u).length).length;
+ const inside=rows.filter((_,i)=>insideBA(i)).length;
+ const faults=fleet.reduce((n,f)=>n+f.faults.size,0);
+ const [tx,ty]=Drill.tanks[tank-1];
+ const sketch=overview06(list).replace('</svg>','<circle cx="'+tx+'" cy="'+ty+'" r="43" fill="none" stroke="#ffce58" stroke-width="8"/></svg>');
+ const eventRows=history06.slice(-3).reverse().map(e=>'<li><time dir="ltr">'+time(e.at)+'</time>'+label06(e.key)+'</li>').join('');
+ return `<div class="full watchGrid">
+ <section class="watchChecks"><h2>${icon('truck')}${t('اكتمال فحوص الفرق','Crew checks')}</h2>
+ <div class="watchRatio"><svg aria-hidden="true" viewBox="0 0 84 84"><circle cx="42" cy="42" r="35" stroke="var(--edge)"/><circle cx="42" cy="42" r="35" pathLength="100" stroke-dasharray="${100*complete/fleet.length} 100" stroke="var(--good)" transform="rotate(-90 42 42)"/></svg><bdi dir="ltr">${complete} / ${fleet.length}</bdi></div>
+ <p>${t('آليات استوفت متطلبات التمرين، بما فيها المكلّفة بمهمة.','Units meeting drill requirements, including committed units.')}</p>
+ <div class="item">${t('داخل منطقة التمرين','BA entries inside')}<bdi>${inside}</bdi></div>
+ <div class="item">${t('أعطال المعدات','Equipment defects')}<bdi class="${faults?'late':''}">${faults}</bdi></div>
+ ${shortcut(9,t('الحضور والتوزيع','Open roster'))}</section>
+ <section class="watchMap"><h2>${icon('map')}${t('قطاع الخزانات','Tank sector')}</h2>
+ <button class="watchPreview" data-action="tab${mapPage}" aria-label="${t('فتح خريطة التمرين','Open exercise map')}">${sketch}<span>${t('فتح الخريطة','Open map')} ↗</span></button>
+ <p><bdi dir="ltr">FE-01 · TK-0${tank}</bdi> · ${status()}</p>
+ <p>${t('الدائرة الصفراء لخزان التمرين. خطوط الدعم وجهات مقترحة.','Yellow ring marks the exercise tank. Support lines show proposed routes.')}</p></section>
+ <section class="watchCalls"><h2>${icon('dispatch')}${t('بلاغات الدعم','Support calls')} · ${list.length}</h2>
+ ${list.map(c=>'<div class="item"><bdi dir="ltr">'+info06(c)+'</bdi><b>'+label06(c.state)+'</b></div>').join('')||'<p>'+t('لا توجد بلاغات دعم مفتوحة.','No open support calls.')+'</p>'}
+ ${shortcut(8,t('مركز القيادة','Command center'))}
+ <h3>${t('آخر الأحداث','Latest events')}</h3>
+ <ol>${eventRows||'<li>'+t('لم يبدأ التسجيل بعد.','No events yet.')+'</li>'}</ol>
+ ${shortcut(12,t('مراجعة التمرين','Debrief'))}</section>
+ </div>
+ <div class="full watchFleet">${fleet.map((f,u)=>{
+   const gaps=missing(u),call=u?list.find(c=>c.unit===u-1):null;
+   const task=call?info06(call)+' · '+label06(call.state):u===0&&(arrived||journey)?'TK-0'+tank+' · '+status():busy(u)?t('دخول تنفس مفتوح','Open BA entry'):t('دون مهمة','Unassigned');
+   return '<section><div class="heading"><strong dir="ltr">'+f.id+' / '+'ABC'[u]+'</strong><bdi>'+roster(u).length+' '+t('أفراد','crew')+'</bdi></div><p>'+task+'</p><div class="'+(gaps.length?'late':'complete')+'">'+(gaps.length?gaps.join(' · '):t('اكتملت متطلبات التمرين','Drill requirements met'))+'</div></section>';
+ }).join('')}</div>`;
+}
 function dashboard(){
  const ff=people.filter(p=>!p.driver);
  const stats=[[t('الحاضرون','Present'),people.filter(p=>p.attendance).length,'users'],[t('الآليات المفحوصة','Vehicles checked'),fleet.filter(f=>f.vehicle.size===4).length,'truck'],[t('بلاغات الدعم النشطة','Active support calls'),calls.filter(active06).length,'fire']];
@@ -295,11 +351,11 @@ function dashboard(){
  [t('معدات سليمة','Equipment passed'),fleet.reduce((s,f)=>s+f.equipment.size,0),fleet.length*4]];
  return `<div class="full dashTop"><h2>${icon('home')}${t('لوحة المناوبة','Shift dashboard')}</h2>${sampleButton()}</div>
  <div class="full stats">${stats.map(([name,value,k])=>'<section>'+icon(k)+'<div>'+name+'<strong>'+value+'</strong></div></section>').join('')}</div>
- <section><h2>${t('تقدّم الفحوص والتوزيع','Checks and assignments')}</h2>
+ ${shiftOverview()}
+ <section class="full"><h2>${t('تقدّم الفحوص والتوزيع','Checks and assignments')}</h2>
  ${progress.map(([name,n,total])=>`<div class="meter"><div class="heading">${name}<bdi dir="ltr">${n} / ${total}</bdi></div><progress aria-label="${name}" value="${n}" max="${total}"></progress></div>`).join('')}
  <p>${t('مؤشرات تمرين فقط، وليست تصريح جاهزية.','Exercise progress only. No readiness certification.')}</p></section>
- <section><h2>${t('جاهزية الآليات للتمرين','Exercise vehicle readiness')}</h2>${engineDrawing()}
- ${fleet.map((f,i)=>`<div class="item"><strong dir="ltr">${f.id}</strong><span>${roster(i).length} ${t('أفراد','crew')}</span><b class="${missing(i).length?'late':'complete'}">${missing(i).length?t('نواقص','Pending')+' · '+missing(i).length:t('مكتمل','Complete')}</b></div>`).join('')}</section>`;
+`;
 }
 
 function roles(){
@@ -431,6 +487,15 @@ function render(){
  $('menu').setAttribute('aria-expanded',String(!compact));
  $('view').setAttribute('data-panel',current?String(tab):'lobby');
  $('screenTitle').textContent=current?titles[tab]:t('منصة تدريب فرق الطوارئ','Emergency response training');
+ const help=$('panelHelp');
+ if(help){
+   help.hidden=!current;
+   const key=role+'-'+tab+'-'+ar;
+   if(help.panelKey!==key){
+     help.panelKey=key;help.open=false;
+     help.innerHTML=current?'<summary>'+icon('book')+t('دليل اللوحة','Panel guide')+' · '+titles[tab]+'</summary><p>'+panelHelp(tab)+'</p>':'';
+   }
+ }
  $('tools').innerHTML=current?rail(current,titles):'';
  $('view').innerHTML=current?[facilityMap,inspection,ba,summary,checklist,checklist,facilityMap,facilityMap,commandCenter,attendanceView,equipmentBA,openKnowledge,debriefPanel,dashboard,hazPanel][tab]():lobby();
  if(current&&tab===12)mountReview();

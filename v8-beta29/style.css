@@ -658,7 +658,7 @@ body:has(#overdue:not(:empty)) .alarmDock{position:static}
  .opsBox small{display:block;line-height:1.6}
  .atlas .canvas05 svg .opLabel{font:800 19px system-ui;fill:white;stroke:#0a1a2a;stroke-width:5px;paint-order:stroke;text-anchor:middle}
  .atlas [data-person],.atlas [data-unit]{pointer-events:visiblePainted;cursor:pointer}
- .atlas [data-unit]{transition:transform .95s linear}
+ .atlas [data-unit]{transition:none}
  .atlas #engine,.atlas [id^=convoy]{transition:none}
  @media(prefers-reduced-motion:reduce){.atlas [data-unit]{transition:none}}
 }
@@ -749,3 +749,11 @@ body:has(#overdue:not(:empty)) .alarmDock{position:static}
  .chart .mapFrame:has(.scale1) .mapFloat{flex-direction:column;display:flex}
 
 }
+/* Keep the lower controls outside the incident and crew layer. */
+.chart .mapFrame{padding-bottom:52px;background:var(--soft)}
+.chart .mapFrame .mapScale{bottom:14px;font-size:11px}
+.chart .mapFrame .atlas{margin:0}
+.chart .mapLegend[open]{z-index:3}
+#atlas [opacity="0"][data-unit]{pointer-events:none}
+#atlas .crewTag text{font-variant-numeric:tabular-nums}
+#atlas [data-crew] .hoseLine,#atlas [id^="stream"]{pointer-events:none}

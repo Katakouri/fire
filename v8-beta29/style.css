@@ -665,3 +665,10 @@ body:has(#overdue:not(:empty)) .alarmDock{position:static}
 .crewCard.distress{background:#901632}
 .crewCard.distress small{font-weight:850;color:white}
 @media(max-width:1000px){.alarmDock{top:0}.parHeading{scroll-margin-top:100px}}
+.injectNotice,.scenarioCard{padding:10px 12px;border-radius:10px;margin:10px 0;background:var(--soft);border-inline-start:4px solid var(--accent);font-size:14px}
+.injectNotice{font-weight:700;background:#703710;color:white}
+.unitTask{border:0;padding:6px 0 0;font-size:13px;justify-content:space-between}
+.unitTask select,.mapChoices select{max-width:100%;min-width:0;min-height:44px}
+.unitTask select{flex:1;width:100%;margin:0}
+.scenarioCard .line{margin-bottom:0}
+.distressBox button{margin-bottom:6px}

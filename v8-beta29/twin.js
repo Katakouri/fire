@@ -296,7 +296,7 @@ const facilityTwin=(()=>{
        }
        box(p.x,p.y,46,22,19,'#5cb9ec','#226898','#154671');
        box(p.x+13,p.y,14,23,9,'#e3fafb','#18314b','#284567',9);
-       caption(p.x,p.y,41,fleet[u].id,'#145788');
+       caption(p.x,p.y,41,field.rescue===u?'RIT '+fleet[u].id:fleet[u].id,field.rescue===u?'#94244f':'#145788');
      });
      const {x:ex,y:ey}=engine;
      box(ex,ey,48,23,20,'#ff6447','#c8332c','#8a2c26');

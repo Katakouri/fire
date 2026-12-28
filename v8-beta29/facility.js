@@ -95,6 +95,7 @@ function facilityMap(){
 `}
  <div class="shortcuts">${btn("mapMenu",s.id+" · "+t("الخيارات","Actions"))}<div class="windPlate">${wind==="U"?t("الريح مجهولة","Unknown wind"):t("الريح من ","Wind from ")+wind}</div>${['PIP','PDA','HAZMAT'].map(k=>btn('jump'+k,k)).join('')}</div>
  ${!field&&localMap()?'<p class="launchHint">'+t('اضغط على موقع لاختيار بلاغ أو تحريك الآليات أو فتح الخطط.','Tap a site to report an incident, dispatch or view plans.')+'</p>':''}
+ ${incidentUpdates()}
  ${field?'<div class="fieldStatus"><bdi>'+incidentSite().id+' · '+fieldLabels()+'</bdi> '+(journey?t('في الطريق','En route'):arrived?phaseName():t('بلاغ حريق تدريبي · اختر التحريك','Drill fire reported · choose dispatch'))+(localMap()&&!journey&&!arrived?btn('fieldLaunch',t('تحريك الآليات','Dispatch units'),true):'')+(localMap()?btn('fieldJump',arrived?'PAR · MAYDAY':t('القيادة','Command')):'')+(localMap()?btn('fieldStop',t('إنهاء','End')):'')+'</div>':''}
  ${picking?'<p role="status">'+t("اضغط على الصورة لتحديد العلامة","Tap image to place marker")+'</p>':""}
  ${wantTwin?(twinLoading?'<p role="status">'+t('تحميل المشهد…','Loading scene…')+'</p>':facilityTwin.panel()):` <div class="mapFrame"><div class="viewport atlas${focusTanks?' sector':''}" id="atlas" tabindex="0">
@@ -243,7 +244,7 @@ function fieldPoint(now,n=0){
  return Drill.position(path,Math.max(0,fraction*length-lag)/Drill.speed);
 }
 function fieldLabels(){
- return field.units.map(u=>fleet[u].id+(arrived?' · '+[t('تدخل','Attack'),t('إمداد','Supply'),t('احتياط','Standby')][u]:'')).join(' / ');
+ return field.units.map(u=>fleet[u].id+(arrived?' · '+taskTitle(u):'')).join(' / ');
 }
 function fleetLayer(){
  if(!field)return '';
@@ -253,10 +254,11 @@ function fleetLayer(){
    const x=point.x,y=point.y+(arrived?(point.y<100?1:-1)*(i+1)*31:0);
    const [ax,ay]=Drill.xy(field.route.p);
    const relay=arrived?'<line x1="'+x+'" y1="'+y+'" x2="'+ax+'" y2="'+ay+'" stroke="#98ddff" stroke-width="3" stroke-dasharray="5 3"/>':'';
-   return relay+'<g id="convoy'+u+'" transform="translate('+x+' '+y+')"><rect x="-30" y="-13" width="60" height="26" rx="5" fill="#12527d" stroke="white" stroke-width="3"/><text y="6" textLength="52" lengthAdjust="spacingAndGlyphs">'+fleet[u].id+'</text></g>';
+   return relay+'<g id="convoy'+u+'" transform="translate('+x+' '+y+')"><rect x="-30" y="-13" width="60" height="26" rx="5" fill="'+(field.rescue===u?'#94244f':'#12527d')+'" stroke="white" stroke-width="3"/><text y="6" textLength="52" lengthAdjust="spacingAndGlyphs"> '+(field.rescue===u?'RIT '+fleet[u].id:fleet[u].id)+'</text></g>';
  }).join('');
 }
-function goField(i,bearing,units,travel,speed=null){
+function goField(i,bearing,units,travel,speed=null,mode='basic'){
+ if(!Object.hasOwn(exerciseModes,mode))return false;
  if(!localMap()||journey||arrived||!sites[i]||!Object.hasOwn(Drill.directions,bearing))return false;
  if(speed!==null&&(!Number.isFinite(speed)||speed<0))return false;
  const r=approach(i,bearing);
@@ -268,12 +270,16 @@ function goField(i,bearing,units,travel,speed=null){
  showPoints=true;effects=!reduced();
  const opening=!field||field.site!==i;
  const started=opening?Date.now():field.started,firstEvent=opening?history06.length:field.firstEvent;
- field={site:i,route:r,speed,started,firstEvent,par:new Set(),distress:null,units:travel?units.slice():[],duration:Math.max(8500,(r?.length||0)/.13)};
+ field={site:i,route:r,speed,started,firstEvent,mode,triggered:false,supplyLost:false,rescue:null,tasks:["attack","supply","standby"],par:new Set(),distress:null,units:travel?units.slice():[],duration:Math.max(8500,(r?.length||0)/.13)};
  if(opening)log06('open',sites[i].id+' · FIRE · '+bearing);
  attack=freshAttack();
  if(typeof facilityTwin!=='undefined')facilityTwin.frameScene(focusTanks);
  if(speed!==null)log06('fieldWeather',sites[i].id+' · '+wind+' · '+speed+' km/h');
- if(travel)dispatch();
+ if(travel){
+   log06('fieldMode',sites[i].id+' · '+mode.toUpperCase());
+   for(const u of units)log06('fieldDuty',sites[i].id+' · '+fleet[u].id+' · '+field.tasks[u].toUpperCase());
+   dispatch();
+ }
  return true;
 }
 
@@ -297,6 +303,7 @@ function mapChoices(i,event,planKey=''){
  <div class="choiceActions">
  ${canStart?`<label>${t('الريح قادمة من','Wind from')}<select id="choiceWind">${['N','E','S','W','U'].map((w,j)=>'<option value="'+w+'" '+(wind===w?'selected':'')+'>'+t(['الشمال','الشرق','الجنوب','الغرب','مجهولة'][j],['North','East','South','West','Unknown'][j])+'</option>').join('')}</select></label>
  <label>${t('سرعة افتراضية اختيارية · كم/س','Optional simulated speed · km/h')}<input id="fieldSpeed" type="number" min="0" step="any" placeholder="—" value="${field?.site===i?field.speed??'':''}"></label>
+ ${exerciseOptions(i)}
  <p id="choiceRoute" role="status"></p>
  <div class="choiceUnits">${unitOptions}</div>
  <p>${sample?t('البدء يحمّل حضوراً وفحوصاً افتراضية.','Starting loads sample attendance and checks.'):t('الآلية الرئيسية مطلوبة. راجع الفحوص والتكليفات عند تعذّر التحرك.','Lead unit required. Check assignments and inspections if unavailable.')}</p>
@@ -342,6 +349,8 @@ function mapChoices(i,event,planKey=''){
      if(field){if(!endLocalExercise())return;}
      else{if(!confirm(t('إنهاء الرحلة؟','End trip?')))return;resetTrip(true);}
    }
+   const picked=q('#fieldMode')?.value;
+   const mode=Object.hasOwn(exerciseModes,picked)?picked:'basic';
    const speedInput=q('#fieldSpeed');
    if((a==='report'||a==='go')&&speedInput?.reportValidity&&!speedInput.reportValidity())return;
    const speed=speedInput?.value&&speedInput.type==='number'?Number(speedInput.value):null;
@@ -354,7 +363,7 @@ function mapChoices(i,event,planKey=''){
    if(!localMap())return;
    if(a!=='end'){
      if(sample)loadExample();
-     if(!goField(i,bearing.value,picks,a==='go',speed)){render();mapChoices(i);return;}
+     if(!goField(i,bearing.value,picks,a==='go',speed,mode)){render();mapChoices(i);return;}
    }
    render();$('atlas')?.scrollIntoView({block:'center'});
  };
@@ -373,7 +382,7 @@ function membersOnScene(){
  return field.units.flatMap(u=>roster(u).map(p=>people.indexOf(p)));
 }
 function taskTitle(u){
- return [t('تدخل','Attack'),t('إمداد','Supply'),t('احتياط','Standby')][u];
+ return t(...exerciseTasks[field.tasks[u]]);
 }
 function elapsedDrill(){
  const seconds=Math.max(0,Math.floor((Date.now()-field.started)/1000));
@@ -392,7 +401,7 @@ function fieldBoard(){
  const unitList=field.units.map(u=>{
    const members=roster(u);
    return '<div class="unitRow"><div class="heading"><strong dir="ltr">'+fleet[u].id+'</strong><b>'+taskTitle(u)+'</b></div>'+
-     '<bdi dir="ltr">'+members.map(p=>p.id).join(' · ')+'</bdi></div>';
+     '<bdi dir="ltr">'+members.map(p=>p.id).join(' · ')+'</bdi>'+taskPicker(u)+'</div>';
  }).join('');
  const options=ids.map(i=>'<option value="'+i+'">'+people[i].id+' / '+fleet[people[i].unit].id+'</option>').join('');
  const tally=ids.map(i=>btn('par-'+i,(field.par.has(i)?'✓ ':'○ ')+people[i].id,field.par.has(i),d?.person===i)).join('');
@@ -402,14 +411,17 @@ function fieldBoard(){
  <p>${t('الريح من','Wind from')} <bdi>${wind}</bdi> · <bdi dir="auto">${field.speed===null?t('السرعة غير مدخلة','Speed not set'):field.speed+' km/h'}</bdi></p>
  ${field.route?'<div class="routeInfo"><bdi dir="ltr">STG · '+field.route.p+'</bdi><p>'+t('المسافة إلى الموقع','Distance to site')+' · '+field.route.distance.toFixed(1)+' px</p></div>':routeInfo(null)}
  <p>${t('مسار توضيحي للتمرين فقط.','Illustrative exercise route only.')}</p>
+ <div class="scenarioCard"><b>${t(...exerciseModes[field.mode])}</b>
+ ${arrived?'<div class="line">'+(attack.phase===2?btn('inject-reflash',t('محاكاة عودة الاشتعال','Simulate reignition')):field.supplyLost?btn('inject-restore',t('تسجيل عودة الإمداد','Record supply restored')):btn('inject-loss',t('محاكاة انقطاع الإمداد','Simulate supply loss')))+'</div>':''}</div>
  ${unitList}
  ${arrived?`<h3 class="parHeading">${t('حصر الأفراد','Accountability')} · PAR <bdi>${count} / ${ids.length}</bdi></h3>
  <p>${t('سجّل التأكيد اليدوي لكل فرد، بما فيهم السائقون.','Record each manual confirmation, including drivers.')}</p>
  <div class="parGrid">${tally}</div>
  <div class="line">${btn('parRestart',t('جولة حصر جديدة','New PAR round'),false,count===0)}</div>
  <div class="distressBox"><h3>MAYDAY · ${t('محاكاة','Drill')}</h3>
- ${d?'<bdi dir="ltr">'+people[d.person].id+' · '+time(d.at)+'</bdi><div class="line">'+(d.ack?btn('mayResolve',t('تسجيل انتهاء الاستغاثة','Record resolution')):btn('mayAck',t('تأكيد الاستلام','Acknowledge')) )+'</div>':
+ ${d?'<bdi dir="ltr">'+people[d.person].id+' · '+time(d.at)+'</bdi><div class="line">'+(d.ack?btn('mayResolve',t('تسجيل انتهاء الاستغاثة','Record resolution'),false,field.rescue!==null):btn('mayAck',t('تأكيد الاستلام','Acknowledge')) )+'</div>':
  '<label>'+t('الفرد في التمرين','Drill participant')+'<select id="mayPerson" dir="ltr">'+options+'</select></label>'+btn('mayRaise',t('محاكاة نداء استغاثة','Simulate MAYDAY'))}
+ ${rescueControls()}
  </div>`:journey?'<p>'+t('الحصر متاح بعد الوصول.','Accountability opens after arrival.')+'</p>':''}
  <h3>${t('أحدث أحداث التمرين','Recent exercise events')}</h3>
  <ol class="fieldEvents">${history06.slice(field.firstEvent).slice(-4).reverse().map(e=>'<li><time dir="ltr">'+time(e.at)+'</time> '+label06(e.key)+'</li>').join('')}</ol>
@@ -437,7 +449,7 @@ function fieldAction(a){
    note('mayRaise',i);
  }else if(a==='mayAck'&&d&&!d.ack){
    d.ack=true;note('mayAck',d.person);
- }else if(a==='mayResolve'&&d?.ack){
+ }else if(a==='mayResolve'&&d?.ack&&field.rescue===null){
    if(!confirm(t('تسجيل انتهاء الحالة في التمرين؟ يلزم تأكيد حصر الفرد بشكل مستقل.','Record resolution? The individual still needs a separate PAR confirmation.')))return true;
    note('mayResolve',d.person);field.distress=null;
  }
@@ -447,6 +459,94 @@ function endLocalExercise(){
  const pending=arrived?membersOnScene().filter(i=>!field.par.has(i)):[];
  const warning=field.distress?t('استغاثة مفتوحة. سيُسجّل الإنهاء دون حلها. ','Unresolved MAYDAY. Ending will not resolve it. '):'';
  const names=pending.length?t('حصر غير مكتمل ','Incomplete PAR ')+pending.map(i=>people[i].id).join(', ')+' · ':'';
- if(!confirm(warning+names+t('إنهاء التمرين؟','End exercise?')))return false;
+ if(!confirm((field.rescue!==null?'RIT · '+fleet[field.rescue].id+' · '+t('مهمة مفتوحة · ','Open assignment · '):'')+warning+names+t('إنهاء التمرين؟','End exercise?')))return false;
  resetTrip(true);return true;
+}
+
+// Local exercise injects are explicit scenario events, not a physical fire model.
+const exerciseModes={
+ basic:['حريق عادي','Basic fire'],
+ loss:['انقطاع الإمداد عند السيطرة','Supply loss at containment'],
+ reflash:['عودة الاشتعال بعد الإخماد','Reignition after knockdown']
+};
+const exerciseTasks={
+ attack:['تدخل','Attack'],supply:['إمداد','Supply'],standby:['احتياط','Standby'],
+ search:['بحث','Search'],rit:['إنقاذ سريع · RIT','Rapid intervention · RIT']
+};
+function exerciseOptions(i){
+ const saved=field?.site===i?field.mode:'basic';
+ return '<label>'+t('تطور التمرين','Exercise progression')+'<select id="fieldMode">'+
+ Object.entries(exerciseModes).map(([k,v])=>'<option value="'+k+'" '+(saved===k?'selected':'')+'>'+t(...v)+'</option>').join('')+'</select></label>';
+}
+function ritUnit(){
+ return field.units.find(u=>field.tasks[u]==='rit');
+}
+function taskPicker(u){
+ if(!u||!arrived)return '';
+ return '<label class="unitTask">'+t('المهمة','Task')+'<select data-duty="'+u+'" aria-label="'+fleet[u].id+' '+t('المهمة','Task')+'" '+(field.rescue===u?'disabled':'')+'>'+
+ Object.entries(exerciseTasks).filter(([k])=>k!=='attack').map(([k,v])=>
+ '<option value="'+k+'" '+(k===field.tasks[u]?'selected ':'')+(k==='rit'&&ritUnit()!==undefined&&ritUnit()!==u?'disabled':'')+'>'+t(...v)+'</option>').join('')+'</select></label>';
+}
+function setDuty(u,k){
+ if(!localMap()||!field||!arrived||u===0||!field.units.includes(u)||field.rescue===u||
+    !Object.hasOwn(exerciseTasks,k)||k==='attack'||field.tasks[u]===k||
+    (k==='rit'&&ritUnit()!==undefined))return false;
+ field.tasks[u]=k;
+ log06('fieldDuty',incidentSite().id+' · '+fleet[u].id+' · '+k.toUpperCase());
+ return true;
+}
+function injectEvent(event){
+ if(!field||!localMap()||!arrived)return false;
+ if(event==='loss'&&!field.supplyLost&&attack.phase<2){
+   stopLine(0);stopLine(1);
+   field.supplyLost=true;
+   log06('supplyLost',incidentSite().id);
+ }else if(event==='restore'&&field.supplyLost){
+   field.supplyLost=false;log06('supplyBack',incidentSite().id);
+ }else if(event==='reflash'&&attack.phase===2){
+   field.reignited=true;attack.phase=0;log06('reflash',incidentSite().id);
+ }else return false;
+ if(event===field.mode)field.triggered=true;
+ return true;
+}
+function triggerMode(mode){
+ if(field?.mode===mode&&!field.triggered)injectEvent(mode);
+}
+function incidentUpdates(){
+ if(!field)return '';
+ const messages=[];
+ if(field.supplyLost)messages.push(t('انقطع الإمداد التدريبي. توقف الرش.','Simulated supply loss. Streams stopped.'));
+ if(field.reignited&&attack.phase===0)messages.push(t('عاد الاشتعال في التمرين.','Simulated reignition.'));
+ if(field.rescue!==null)messages.push('RIT · '+fleet[field.rescue].id+' · '+t('مهمة إنقاذ مفتوحة','Rescue assignment open'));
+ return messages.length?'<div class="injectNotice" role="status">'+messages.join(' · ')+'</div>':'';
+}
+function rescueControls(){
+ const d=field.distress,u=ritUnit();
+ if(!d)return '';
+ const k=field.rescue;
+ const heading='<h3>'+t('فريق الإنقاذ السريع','Rapid intervention team')+' · RIT</h3>';
+ if(k!==null)return heading+'<p>'+fleet[k].id+' · '+t('مهمة إنقاذ مفتوحة','Rescue assignment open')+'</p>'+btn('ritReturn',t('تسجيل عودة الفريق','Record team return'));
+ if(u===undefined)return heading+'<p>'+t('لم يُعيّن فريق RIT. اختر المهمة من وحدة دعم مشاركة.','No RIT assigned. Select the role on a participating support unit.')+'</p>';
+ const same=people[d.person].unit===u;
+ return heading+'<p>'+fleet[u].id+' · '+(same?t('النداء من نفس الفريق.','Call from the same team.'):d.ack?t('بانتظار قرار القائد','Awaiting command decision'):t('لم يُؤكّد الاستلام بعد','Awaiting acknowledgement'))+'</p>'+
+ btn('ritSend',t('تفعيل RIT في التمرين','Activate simulated RIT'),true,same||!d.ack);
+}
+function changeExercise(a){
+ if(!field||!localMap()||!arrived)return false;
+ const d=field.distress,u=ritUnit();
+ if(a==='ritSend'){
+   if(!d?.ack||field.rescue!==null||u===undefined||people[d.person].unit===u)return true;
+   field.rescue=u;
+   for(const p of roster(u))field.par.delete(people.indexOf(p));
+   log06('ritSend',incidentSite().id+' · '+fleet[u].id+' · '+people[d.person].id);
+ }else if(a==='ritReturn'){
+   if(field.rescue===null)return true;
+   if(!confirm(t('تسجيل عودة فريق التمرين؟ يبقى تأكيد الحصر مستقلاً.','Record simulated team return? PAR must be verified separately.')))return true;
+   log06('ritReturn',incidentSite().id+' · '+fleet[field.rescue].id);
+   field.rescue=null;
+ }else if(['inject-loss','inject-restore','inject-reflash'].includes(a)){
+   if(!injectEvent(a.slice(7)))return true;
+ }else return false;
+ render();
+ return true;
 }

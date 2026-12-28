@@ -41,7 +41,7 @@ const primary06=()=>'FE-01 / A · '+(field?incidentSite().id:'TK-0'+tank);
 function resetTrip(scenarioChange=false){
  if(field){
    const missingIDs=arrived?membersOnScene().filter(i=>!field.par.has(i)).map(i=>people[i].id):[];
-   log06('fieldEnd',incidentSite().id+' · '+elapsedDrill()+' · PAR '+(arrived?field.par.size+'/'+membersOnScene().length:'—')+(missingIDs.length?' · ? '+missingIDs.join(' / '):'')+(field.distress?' · MAYDAY OPEN '+people[field.distress.person].id:''));
+   log06('fieldEnd',incidentSite().id+' · '+elapsedDrill()+' · PAR '+(arrived?field.par.size+'/'+membersOnScene().length:'—')+(missingIDs.length?' · ? '+missingIDs.join(' / '):'')+(field.rescue!==null?' · RIT OPEN '+fleet[field.rescue].id:'')+(field.supplyLost?' · SUPPLY LOST':'')+(field.distress?' · MAYDAY OPEN '+people[field.distress.person].id:''));
  }
  if(field&&!journey&&!arrived)log06('reset',primary06());
  if(journey||arrived)log06(scenarioChange?'reset':journey?'abort':'back',primary06());
@@ -103,7 +103,7 @@ function available(i){
  return arrived&&field?.distress?.person!==i&&!rows[i]?.out&&!service[i]&&crewSeconds(i)>0;
 }
 function spraying(i){
- return attack.phase!==2&&attack.streams[i]&&assignments[i]&&available(i);
+ return !field?.supplyLost&&attack.phase!==2&&attack.streams[i]&&assignments[i]&&available(i);
 }
 function stopLine(i){
  if(attack.streams[i])log06('jetOff',primary06()+' · '+ffID(i));
@@ -113,13 +113,13 @@ function attackAction(a){
  if(!arrived||tab!==0||![0,7].includes(role))return;
  if(/^jet[01]$/.test(a)){
    const i=Number(a.at(-1));
-   if(!assignments[i]||!available(i)||attack.phase===2)return;
+   if(field?.supplyLost||!assignments[i]||!available(i)||attack.phase===2)return;
    if(attack.streams[i])stopLine(i);
    else{attack.streams[i]=true;log06('jetOn',primary06()+' · '+ffID(i));}
  }else if(a==='contain'&&attack.phase===0&&[0,1].some(spraying)){
-   attack.phase=1;log06('contain',primary06());
+   attack.phase=1;log06('contain',primary06());if(field)triggerMode('loss');
  }else if(a==='extinguish'&&attack.phase===1&&[0,1].some(spraying)){
-   stopLine(0);stopLine(1);attack.phase=2;log06('extinguish',primary06());
+   stopLine(0);stopLine(1);attack.phase=2;log06('extinguish',primary06());if(field)triggerMode('reflash');
  }
 }
 function deploymentControls(){
@@ -127,7 +127,7 @@ function deploymentControls(){
  return `<div class="attackControls"><h3>${t('تدخل تدريبي','Training intervention')} · ${phaseName()}</h3>
  ${assignments.map((on,i)=>`<div class="line"><bdi dir="ltr">${ffID(i)}</bdi>
  ${btn('hose'+i,rows[i]?.out?t('خرج','OUT'):on?t('سحب الخط','Retract'):t('مدّ الخط','Deploy'),on,!on&&(!available(i)||attack.phase===2))}
- ${btn('jet'+i,spraying(i)?t('وقف الرش','Stop spray'):t('بدء الرش','Start spray'),spraying(i),!on||!available(i)||attack.phase===2)}</div>`).join('')}
+ ${btn('jet'+i,spraying(i)?t('وقف الرش','Stop spray'):t('بدء الرش','Start spray'),spraying(i),field?.supplyLost||!on||!available(i)||attack.phase===2)}</div>`).join('')}
  ${attack.phase<2?btn(attack.phase?'extinguish':'contain',attack.phase?t('تأكيد الإخماد','Confirm extinguishment'):t('تأكيد السيطرة','Confirm containment'),false,![0,1].some(spraying)):''}
  <p>${t('تغيير حالة الحريق يدوي للتمرين فقط. الرش رمزي ولا يحدد مادة الإطفاء المناسبة.','Fire state is set manually for the drill. Spray is symbolic and does not specify an extinguishing agent.')}</p></div>`;
 }
@@ -605,7 +605,7 @@ document.addEventListener('click',e=>{
      const i=Number(a.slice(4));
      atlasAction(a);render();mapChoices(i,e);return;
    }
-   if(fieldAction(a))return;
+   if(changeExercise(a)||fieldAction(a))return;
    if(a==='fieldJump'&&field&&localMap()){document.querySelector(arrived?'.parHeading':'.fieldBoard')?.scrollIntoView({block:'start'});return;}
    if(a==='fieldLaunch'&&field){mapChoices(field.site,e);return;}
    if(a==='mapMenu'){mapChoices(siteIndex,e);return;}
@@ -633,7 +633,7 @@ document.addEventListener('click',e=>{
    if(siteIndex===tank-1&&!field){render();return;}
  }
  if(field&&localMap()&&/^wind[NESWU]$/.test(a)&&!journey&&!arrived&&a!=='windU'){
-   goField(field.site,a.slice(-1),[],false,field.speed);render();return;
+   goField(field.site,a.slice(-1),[],false,field.speed,field.mode);render();return;
  }
  if(isMap()&&a==='arrive'&&!journey&&!arrived&&!field){focusTanks=true;scale=1;}
  if(typeof linkedSession!=='undefined'&&remoteClick(a))return;
@@ -646,6 +646,11 @@ document.addEventListener('click',e=>{
  if(isMap())revealMapAction(a);
 });
 document.addEventListener('change',e=>{
+ if(e.target.dataset?.duty!==undefined&&localMap()&&field){
+   const u=Number(e.target.dataset.duty);
+   setDuty(u,e.target.value);render();
+   document.querySelector('[data-duty="'+u+'"]')?.focus({preventScroll:true});return;
+ }
  if(tab===12&&e.target.id==='replaySpeed'){
    const wasPlaying=replayTimer!==null;
    pauseReplay();replaySpeed=Number(e.target.value);

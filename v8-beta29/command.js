@@ -3,6 +3,10 @@
 const calls=[],history06=[];
 const units=['FE-02 / B','FE-03 / C'];
 const labels06={
+ fieldMode:['اختيار سيناريو التمرين','Scenario selected'],fieldDuty:['تكليف وحدة','Unit task assigned'],
+ supplyLost:['انقطاع الإمداد التدريبي','Simulated supply loss'],supplyBack:['عودة الإمداد التدريبي','Simulated supply restored'],
+ reflash:['عودة الاشتعال في التمرين','Simulated reignition'],
+ ritSend:['تفعيل فريق الإنقاذ السريع','RIT activated'],ritReturn:['تسجيل عودة فريق الإنقاذ','RIT return recorded'],
  parYes:['تأكيد حصر فرد','PAR confirmed'],parUndo:['سحب تأكيد الحصر','PAR unconfirmed'],parNew:['جولة حصر جديدة','New PAR round'],
  mayRaise:['استغاثة تدريبية','Drill MAYDAY'],mayAck:['استلام الاستغاثة','MAYDAY acknowledged'],mayResolve:['انتهاء حالة الاستغاثة','MAYDAY resolved'],
  fieldEnd:['تقرير نهاية التمرين','Exercise end report'],fieldWeather:['الريح في التمرين','Exercise wind'],
